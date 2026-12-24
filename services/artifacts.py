@@ -1,4 +1,4 @@
-"""Validated readers for exported evaluation and literature artifacts."""
+"""Validated readers for exported model-evaluation artifacts."""
 
 from __future__ import annotations
 
@@ -15,8 +15,6 @@ ARTIFACTS_DIR = ROOT / "artifacts"
 
 METRIC_COLUMNS = ["model", "accuracy", "precision", "recall", "f1_score"]
 OPTIONAL_METRIC_COLUMNS = ["validation_accuracy", "parameters", "inference_ms", "false_negatives"]
-BENCHMARK_COLUMNS = ["source", "year", "model", "dataset", "result_type"]
-BENCHMARK_METRICS = ["accuracy", "precision", "recall", "f1_score"]
 
 
 @dataclass(frozen=True)
@@ -80,25 +78,3 @@ def load_confusion_matrices() -> ArtifactResult:
         if any(not isinstance(row, list) or len(row) != len(labels) for row in matrix):
             return ArtifactResult(None, f"Confusion matrix '{name}' has inconsistent row dimensions")
     return ArtifactResult(payload)
-
-
-def load_research_benchmarks() -> ArtifactResult:
-    """Read verified literature and experimental comparison rows."""
-    result = _read_csv(ARTIFACTS_DIR / "research_benchmarks.csv")
-    if not result.ready:
-        return result
-    frame = result.data.copy()
-    missing = [column for column in BENCHMARK_COLUMNS if column not in frame.columns]
-    if missing:
-        return ArtifactResult(None, f"research_benchmarks.csv is missing: {', '.join(missing)}")
-    present_metrics = [metric for metric in BENCHMARK_METRICS if metric in frame.columns]
-    if not present_metrics:
-        return ArtifactResult(None, "research_benchmarks.csv requires at least one metric column")
-    for metric in present_metrics:
-        frame[metric] = pd.to_numeric(frame[metric], errors="coerce")
-    valid_types = {"literature", "experiment"}
-    invalid_types = set(frame["result_type"].dropna().astype(str).str.lower()) - valid_types
-    if invalid_types:
-        return ArtifactResult(None, "result_type must be either 'literature' or 'experiment'")
-    frame["result_type"] = frame["result_type"].astype(str).str.lower()
-    return ArtifactResult(frame)

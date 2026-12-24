@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from html import escape
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -15,8 +13,8 @@ from PIL import Image, UnidentifiedImageError
 from components.ui import (
     artifact_status,
     empty_state,
+    foundry_scene,
     hero,
-    icon,
     inject_styles,
     page_header,
     section_title,
@@ -24,16 +22,13 @@ from components.ui import (
     sidebar_footer,
 )
 from services.artifacts import (
-    BENCHMARK_METRICS,
     load_confusion_matrices,
     load_model_metrics,
-    load_research_benchmarks,
 )
 from services.inference import InferenceUnavailable, load_registry, predict, prepare_preview
 
 
-ROOT = Path(__file__).resolve().parent
-PAGES = ("Live Inspection", "Overview", "Model Analytics", "Research Benchmarks", "Methodology")
+PAGES = ("Live Inspection", "Overview", "Model Analytics", "Methodology")
 PLOT_CONFIG = {
     "displaylogo": False,
     "responsive": True,
@@ -95,22 +90,7 @@ def render_overview() -> None:
         """,
         unsafe_allow_html=True,
     )
-
-    section_title(
-        "From casting image to defensible decision.",
-        "One evidence chain connects image preparation, model inference and measured evaluation.",
-    )
-    architecture_rows = [
-        ("Basic CNN", "Baseline", "Establishes a transparent convolutional reference point."),
-        ("Improved CNN", "Regularized", "Extends the baseline with augmentation, normalization and regularization."),
-        ("MobileNetV2", "Transfer learning", "Tests a lightweight pretrained feature extractor and staged fine-tuning."),
-        ("EfficientNetB0", "Transfer learning", "Evaluates compound-scaled pretrained features and fine-tuning."),
-    ]
-    rows = "".join(
-        f"<div class='fv-stage'><div class='fv-stage-index'>{escape(track)}</div><div><h3>{escape(name)}</h3><p>{escape(detail)}</p></div></div>"
-        for name, track, detail in architecture_rows
-    )
-    st.markdown(rows, unsafe_allow_html=True)
+    foundry_scene()
 
 
 def render_live_inspection() -> None:
@@ -161,14 +141,15 @@ def render_live_inspection() -> None:
         )
     with info_col:
         if spec.path is None:
-            st.caption("Connect this architecture in `models/model_manifest.json` to enable inference.")
+            runtime_note = "Connect this architecture in models/model_manifest.json to enable inference."
         elif not spec.artifact_ready:
-            st.caption("Manifest connected; awaiting the configured model or weights artifact.")
+            runtime_note = "Manifest connected; awaiting the configured model or weights artifact."
         else:
-            st.caption(
+            runtime_note = (
                 f"Ready to run {selected_name} locally at threshold {spec.threshold:.2f}. "
                 "No image data leaves this application."
             )
+        st.markdown(f'<div class="fv-runtime-note">{escape(runtime_note)}</div>', unsafe_allow_html=True)
 
     st.markdown("<div class='fv-output-title'><span>Inspection output</span><small>Real model inference only</small></div>", unsafe_allow_html=True)
     if inspect and image is not None:
@@ -347,72 +328,6 @@ def render_model_analytics() -> None:
             )
             st.plotly_chart(plot_layout(fig, height=340), width="stretch", config=PLOT_CONFIG)
 
-def render_research_benchmarks() -> None:
-    page_header(
-        "Research Benchmarks",
-        "Place verified literature findings beside measured project results while preserving dataset, source and evaluation context.",
-        "Evidence comparison",
-    )
-    benchmarks = load_research_benchmarks()
-    artifact_status(
-        benchmarks.ready,
-        "Verified benchmark dataset loaded" if benchmarks.ready else benchmarks.error or "Benchmarks unavailable",
-    )
-
-    section_title(
-        "Literature and experiment comparison",
-        "Rows remain source-labeled so differences in datasets and evaluation protocols are visible rather than flattened into an artificial ranking.",
-    )
-    if not benchmarks.ready:
-        empty_state(
-            "Awaiting verified benchmark sources",
-            "Add artifacts/research_benchmarks.csv after literature values and this project's experimental results have been checked.",
-            "flask",
-        )
-        st.markdown(
-            """
-            <div class="fv-spec-row">
-                <div class="fv-spec"><strong>Source traceability</strong><span>Paper title or project experiment identifier</span></div>
-                <div class="fv-spec"><strong>Evaluation context</strong><span>Year, architecture and dataset retained per row</span></div>
-                <div class="fv-spec"><strong>Comparable metrics</strong><span>Only supplied, verified measures are visualized</span></div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        exported_comparison = ROOT / "artifacts" / "visualizations" / "visualization_06.png"
-        if exported_comparison.exists():
-            st.image(exported_comparison, width="stretch")
-            st.caption(
-                "Notebook-exported proposal comparison. Source-level literature records were not included in the artifact bundle, "
-                "so the interactive verified benchmark table remains intentionally disabled."
-            )
-        return
-
-    frame = benchmarks.data
-    metric_options = [metric for metric in BENCHMARK_METRICS if metric in frame.columns and frame[metric].notna().any()]
-    selected_metric = st.selectbox("Comparison metric", metric_options, format_func=lambda value: value.replace("_", " ").title())
-    plot_frame = frame.dropna(subset=[selected_metric]).copy()
-    plot_frame["label"] = plot_frame["source"].astype(str) + " · " + plot_frame["model"].astype(str)
-    fig = px.bar(
-        plot_frame,
-        x=selected_metric,
-        y="label",
-        orientation="h",
-        color="result_type",
-        color_discrete_map={"literature": "#7c8583", "experiment": "#c87932"},
-        title=f"Verified {selected_metric.replace('_', ' ')} comparison",
-        labels={"label": "Source and architecture", selected_metric: selected_metric.replace("_", " ").title()},
-        hover_data=["dataset", "year"],
-    )
-    if plot_frame[selected_metric].max() <= 1.001:
-        fig.update_xaxes(tickformat=".0%", range=[0, 1])
-    st.plotly_chart(plot_layout(fig, height=max(390, 80 + len(plot_frame) * 38)), width="stretch", config=PLOT_CONFIG)
-
-    display_columns = [column for column in ("source", "year", "model", "dataset", "result_type", *BENCHMARK_METRICS, "url") if column in frame.columns]
-    st.dataframe(frame[display_columns], width="stretch", hide_index=True)
-    st.caption("Benchmark values are descriptive comparisons; cross-dataset results should not be treated as a controlled leaderboard.")
-
-
 def render_methodology() -> None:
     page_header(
         "Methodology",
@@ -433,32 +348,10 @@ def render_methodology() -> None:
     )
     st.markdown(f'<div class="fv-flow">{flow}</div>', unsafe_allow_html=True)
 
-    section_title(
-        "Controlled experimental sequence",
-        "Each stage exists to protect validity, improve generalization or make the final comparison more decision-useful.",
+    st.markdown(
+        '<div class="fv-method-note"><strong>Selection discipline</strong><span>Held-out metrics, false negatives, confusion behavior and model cost are reviewed together before deployment.</span></div>',
+        unsafe_allow_html=True,
     )
-    detailed = "".join(
-        f"<div class='fv-stage'><div class='fv-stage-index'>{escape(short)}</div><div><h3>{escape(title)}</h3><p>{escape(detail)}</p></div></div>"
-        for short, title, detail in stages
-    )
-    st.markdown(detailed, unsafe_allow_html=True)
-
-    section_title(
-        "Selection principles",
-        "The strongest candidate is the model that balances defect sensitivity, stable generalization and practical inference cost—not simply the highest isolated score.",
-    )
-    left, middle, right = st.columns(3, gap="large")
-    principles = [
-        (left, "Leakage discipline", "Fit and tune on training and validation partitions; reserve the test split for final evaluation."),
-        (middle, "Missed-defect visibility", "Examine recall, false negatives and confusion matrices alongside aggregate metrics."),
-        (right, "Deployment realism", "Review parameter count and measured latency with classification quality before integration."),
-    ]
-    for column, title, detail in principles:
-        with column:
-            st.markdown(
-                f'<div class="fv-panel"><div class="fv-panel-label">{escape(title)}</div><p style="color:#969a98;margin:0">{escape(detail)}</p></div>',
-                unsafe_allow_html=True,
-            )
 
 
 def main() -> None:
@@ -473,7 +366,6 @@ def main() -> None:
         "Overview": render_overview,
         "Live Inspection": render_live_inspection,
         "Model Analytics": render_model_analytics,
-        "Research Benchmarks": render_research_benchmarks,
         "Methodology": render_methodology,
     }
     renderers[st.session_state.page]()

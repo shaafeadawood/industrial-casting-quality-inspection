@@ -51,6 +51,7 @@ def icon(name: str, size: int = 20) -> str:
 def inject_styles() -> None:
     """Apply the complete FoundryVision visual system."""
     metal = image_data_uri("metal-background.png")
+    foundry = image_data_uri("foundry-pour.png")
     st.markdown(
         f"""
         <style>
@@ -85,22 +86,31 @@ def inject_styles() -> None:
 
         [data-testid="stMainBlockContainer"] {{
             max-width: 1520px;
-            padding: 2.35rem clamp(1.5rem, 3vw, 3.6rem) 4.5rem;
+            padding: 1.35rem clamp(1.25rem, 2.6vw, 3rem) 3.5rem;
         }}
 
         [data-testid="stSidebar"] {{
             background: linear-gradient(180deg, #0d0f10 0%, #090b0c 100%);
             border-right: 1px solid var(--fv-line);
-            min-width: 278px;
-            max-width: 278px;
+            min-width: 244px;
+            max-width: 244px;
         }}
 
-        [data-testid="stSidebarContent"] {{ padding: 1.5rem 1.1rem 2rem; }}
+        [data-testid="stAppViewContainer"]:has(button[aria-label="Expand sidebar"]) [data-testid="stSidebar"] {{
+            width: 0 !important;
+            min-width: 0 !important;
+            max-width: 0 !important;
+            flex-basis: 0 !important;
+            border-right: 0;
+        }}
+        [data-testid="stAppViewContainer"]:has(button[aria-label="Expand sidebar"]) [data-testid="stMain"] {{ width: 100%; }}
+
+        [data-testid="stSidebarContent"] {{ padding: 1.15rem .85rem 1.5rem; }}
 
         .fv-brand {{
-            padding: .45rem .35rem 1.7rem;
+            padding: .3rem .3rem 1.25rem;
             border-bottom: 1px solid var(--fv-line);
-            margin-bottom: 1.2rem;
+            margin-bottom: .85rem;
         }}
 
         .fv-brand-mark {{
@@ -131,8 +141,8 @@ def inject_styles() -> None:
         [data-testid="stSidebar"] [data-testid="stRadio"] > label {{ display: none; }}
         [data-testid="stSidebar"] [role="radiogroup"] {{ gap: .42rem; }}
         [data-testid="stSidebar"] [role="radiogroup"] label {{
-            min-height: 3rem;
-            padding: .72rem .8rem;
+            min-height: 2.65rem;
+            padding: .58rem .7rem;
             border: 1px solid transparent;
             border-radius: var(--fv-radius);
             color: #b5b8b6;
@@ -152,7 +162,7 @@ def inject_styles() -> None:
         [data-testid="stSidebar"] div[data-testid="stRadio"] input {{ display: none; }}
 
         .fv-side-foot {{
-            margin-top: 1.7rem;
+            margin-top: 1.2rem;
             padding: 1rem .4rem 0;
             border-top: 1px solid var(--fv-line);
             color: #696d6c;
@@ -188,7 +198,7 @@ def inject_styles() -> None:
         }}
 
         .fv-hero {{
-            min-height: 550px;
+            min-height: 400px;
             position: relative;
             overflow: hidden;
             border: 1px solid var(--fv-line);
@@ -209,13 +219,13 @@ def inject_styles() -> None:
         .fv-hero-copy {{
             position: relative;
             z-index: 1;
-            width: min(650px, 65%);
-            padding: clamp(2rem, 5vw, 5.25rem);
+            width: min(610px, 62%);
+            padding: clamp(2rem, 4vw, 3.75rem);
         }}
         .fv-hero h1 {{
-            font-size: clamp(3.1rem, 6.1vw, 6.35rem) !important;
-            line-height: .94 !important;
-            margin: 0 0 1.4rem !important;
+            font-size: clamp(2.85rem, 5vw, 5rem) !important;
+            line-height: .96 !important;
+            margin: 0 0 1.05rem !important;
             max-width: 780px;
             text-wrap: balance;
         }}
@@ -229,21 +239,22 @@ def inject_styles() -> None:
         .fv-page-head {{
             position: relative;
             overflow: hidden;
-            min-height: 230px;
+            min-height: 158px;
             display: flex;
             align-items: flex-end;
-            padding: 2.55rem 2.8rem;
-            margin-bottom: 2rem;
+            padding: 1.55rem 2rem;
+            margin-bottom: 1.25rem;
             border: 1px solid var(--fv-line);
             border-radius: 8px;
             background-image: linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.78) 47%, rgba(7,9,10,.12) 100%), url('{metal}');
             background-size: cover;
             background-position: center right;
         }}
-        .fv-page-head h1 {{ font-size: clamp(2.65rem, 4.7vw, 4.8rem) !important; line-height: 1 !important; margin: 0 0 .8rem !important; }}
-        .fv-page-head p {{ color: #b4b8b5; font-size: 1.06rem; margin: 0; max-width: 720px; }}
+        .fv-page-head h1 {{ font-size: clamp(2.25rem, 3.8vw, 3.8rem) !important; line-height: 1 !important; margin: 0 0 .55rem !important; }}
+        .fv-page-head p {{ color: #b4b8b5; font-size: 1rem; line-height:1.55; margin: 0; max-width: 720px; }}
+        .fv-page-head .fv-eyebrow {{ margin-bottom:.65rem; }}
 
-        .fv-section-title {{ margin: 3.4rem 0 1.25rem; }}
+        .fv-section-title {{ margin: 2.5rem 0 1rem; }}
         .fv-section-title h2 {{ font-size: clamp(1.7rem, 2.5vw, 2.5rem) !important; margin: 0 0 .55rem !important; }}
         .fv-section-title p {{ max-width: 720px; color: var(--fv-muted); margin: 0; }}
 
@@ -276,7 +287,7 @@ def inject_styles() -> None:
         .fv-spec span {{ color: #858987; font-size: .82rem; }}
 
         .fv-empty {{
-            min-height: 230px;
+            min-height: 170px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -305,10 +316,11 @@ def inject_styles() -> None:
         .fv-status-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #777; box-shadow: 0 0 0 4px rgba(119,119,119,.10); }}
         .fv-status.ready .fv-status-dot {{ background: var(--fv-green); box-shadow: 0 0 0 4px rgba(120,165,142,.10); }}
 
-        .fv-output-title {{ display:flex; align-items:baseline; justify-content:space-between; margin:2.6rem 0 1rem; border-bottom:1px solid var(--fv-line); padding-bottom:.8rem; }}
+        .fv-output-title {{ display:flex; align-items:baseline; justify-content:space-between; margin:1.6rem 0 .75rem; border-bottom:1px solid var(--fv-line); padding-bottom:.65rem; }}
         .fv-output-title span {{ color:#eeeae2; font-size:1.35rem; font-weight:600; letter-spacing:-.02em; }}
         .fv-output-title small {{ color:#747a77; font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; }}
-        .fv-inspection-rule {{ height:1px; background:linear-gradient(90deg, var(--fv-bronze), var(--fv-line) 20%, transparent); margin:1.2rem 0 1.35rem; }}
+        .fv-inspection-rule {{ height:1px; background:linear-gradient(90deg, var(--fv-bronze), var(--fv-line) 20%, transparent); margin:.8rem 0 .9rem; }}
+        .fv-runtime-note {{ color:#8f9491; font-size:.82rem; line-height:1.5; }}
 
         .fv-result {{
             display:grid;
@@ -343,6 +355,27 @@ def inject_styles() -> None:
         .fv-stage h3 {{ font-size: 1.15rem !important; margin: 0 0 .45rem !important; }}
         .fv-stage p {{ color: #949895; margin: 0; max-width: 820px; font-size: .9rem; }}
 
+        .fv-method-note {{ display:flex; gap:1.25rem; align-items:baseline; border-top:1px solid var(--fv-line); padding:1.2rem 0; }}
+        .fv-method-note strong {{ color:#e8e6df; font-weight:600; white-space:nowrap; }}
+        .fv-method-note span {{ color:#929795; line-height:1.65; }}
+
+        .fv-foundry-scene {{
+            min-height: 430px;
+            display:flex;
+            align-items:center;
+            margin-top:2.2rem;
+            overflow:hidden;
+            border:1px solid var(--fv-line);
+            border-radius:8px;
+            background-image:linear-gradient(90deg, rgba(5,7,8,.96) 0%, rgba(5,7,8,.72) 43%, rgba(5,7,8,.08) 72%), url('{foundry}');
+            background-size:cover;
+            background-position:center;
+            box-shadow:0 24px 70px rgba(0,0,0,.38);
+        }}
+        .fv-foundry-copy {{ width:min(520px, 55%); padding:clamp(1.8rem, 4vw, 3.8rem); }}
+        .fv-foundry-copy h2 {{ font-size:clamp(2rem, 3.5vw, 3.45rem) !important; line-height:1.02; margin:0 0 .9rem !important; }}
+        .fv-foundry-copy p {{ color:#b0b3b0; font-size:1rem; margin:0; max-width:460px; }}
+
         .stButton > button, .stDownloadButton > button {{
             min-height: 2.9rem;
             border-radius: 4px;
@@ -371,7 +404,7 @@ def inject_styles() -> None:
         [data-testid="stFileUploaderDropzone"] {{
             background: transparent;
             border: 1px dashed rgba(226,218,204,.25);
-            min-height: 145px;
+            min-height: 92px;
         }}
         [data-testid="stFileUploaderDropzoneInstructions"] span {{ color: #d5d3cd; }}
 
@@ -389,7 +422,7 @@ def inject_styles() -> None:
 
         @media (max-width: 900px) {{
             [data-testid="stMainBlockContainer"] {{ padding: 1.4rem 1.2rem 3rem; }}
-            .fv-hero {{ min-height: 510px; background-position: 64% center; }}
+            .fv-hero {{ min-height: 390px; background-position: 64% center; }}
             .fv-hero-copy {{ width: 100%; padding: 2.2rem; background: linear-gradient(90deg, rgba(5,7,8,.93), rgba(5,7,8,.50), transparent); }}
             .fv-spec-row {{ grid-template-columns: 1fr; }}
             .fv-spec {{ border-right: 0; border-bottom: 1px solid var(--fv-line); }}
@@ -397,16 +430,23 @@ def inject_styles() -> None:
             .fv-flow {{ grid-template-columns: 1fr 1fr; gap: .8rem; }}
             .fv-result {{ grid-template-columns:1fr 1fr; }}
             .fv-result-main {{ grid-column:1 / -1; }}
+            .fv-foundry-scene {{ min-height:390px; background-position:62% center; }}
+            .fv-foundry-copy {{ width:72%; }}
         }}
 
         @media (max-width: 600px) {{
-            .fv-hero h1 {{ font-size: 3rem !important; }}
-            .fv-page-head {{ min-height: 190px; padding: 1.5rem; background-position:68% center; }}
+            .fv-hero {{ min-height:360px; }}
+            .fv-hero h1 {{ font-size: 2.75rem !important; }}
+            .fv-page-head {{ min-height: 150px; padding: 1.25rem; background-position:68% center; }}
             .fv-flow {{ grid-template-columns: 1fr; }}
             .fv-stage {{ grid-template-columns: 1fr; gap: .4rem; }}
             .fv-result {{ grid-template-columns:1fr; padding:1.35rem; }}
             .fv-result-stat {{ border-left:0; border-top:1px solid var(--fv-line); padding: .8rem 0 0; }}
             .fv-output-title {{ align-items:flex-start; flex-direction:column; gap:.35rem; }}
+            .fv-runtime-note {{ display:none; }}
+            .fv-method-note {{ align-items:flex-start; flex-direction:column; gap:.45rem; }}
+            .fv-foundry-scene {{ min-height:420px; align-items:flex-end; background-position:67% center; }}
+            .fv-foundry-copy {{ width:100%; padding:1.5rem; background:linear-gradient(0deg, rgba(5,7,8,.96), rgba(5,7,8,.32)); }}
         }}
         </style>
         """,
@@ -430,7 +470,7 @@ def sidebar_brand() -> None:
 
 def sidebar_footer() -> None:
     st.sidebar.markdown(
-        '<div class="fv-side-foot">PHASE 03 &nbsp;·&nbsp; RESEARCH INTEGRATION<br>Verified offline inspection workspace</div>',
+        '<div class="fv-side-foot">FOUNDRYVISION AI<br>Verified offline inspection workspace</div>',
         unsafe_allow_html=True,
     )
 
@@ -444,6 +484,22 @@ def hero() -> None:
                 <div class="fv-eyebrow">Industrial vision intelligence</div>
                 <h1>Precision in every casting.</h1>
                 <p>A focused deep-learning workspace for classifying casting defects, comparing model behavior, and turning experimental results into inspection decisions.</p>
+            </div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def foundry_scene() -> None:
+    """Render the supplied foundry photography as a cinematic scroll section."""
+    st.markdown(
+        """
+        <section class="fv-foundry-scene">
+            <div class="fv-foundry-copy">
+                <div class="fv-eyebrow">From pour to proof</div>
+                <h2>Quality begins before the casting cools.</h2>
+                <p>FoundryVision brings consistent visual evidence into the inspection workflow while keeping every inference local.</p>
             </div>
         </section>
         """,

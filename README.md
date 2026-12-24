@@ -5,7 +5,7 @@ casting defect classification research project. The application integrates the
 completed EfficientNetB0 export, measured four-model results and notebook-rendered
 evidence.
 
-The application never fabricates predictions, metrics or literature results.
+The application never fabricates predictions or model metrics.
 Missing artifacts produce explicit, useful empty states instead of runtime
 failures or demonstration values that could be mistaken for evidence.
 
@@ -19,8 +19,7 @@ failures or demonstration values that could be mistaken for evidence.
   weights-based fallback for safely handling serialized Lambda layers.
 - Interactive Plotly surfaces for measured classification metrics, confusion
   matrices, missed defects and model complexity.
-- Source-aware literature versus experiment comparison.
-- Complete leakage-aware methodology from partitioning to model selection.
+- Concise leakage-aware methodology from partitioning to model selection.
 - Responsive custom Streamlit styling with no external image, font or icon
   dependencies.
 
@@ -102,18 +101,6 @@ Scores may be expressed consistently as either 0–1 fractions or percentages.
 
 Replace the illustrated zeros with exported integer counts; do not retain the
 example as a research result.
-
-### `artifacts/research_benchmarks.csv`
-
-Required columns:
-
-```text
-source,year,model,dataset,result_type
-```
-
-Include at least one of `accuracy`, `precision`, `recall` or `f1_score`.
-`result_type` must be `literature` or `experiment`. An optional `url` column can
-retain the source location for auditability.
 
 ## Validation
 
