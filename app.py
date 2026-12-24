@@ -33,7 +33,7 @@ from services.inference import InferenceUnavailable, load_registry, predict, pre
 
 
 ROOT = Path(__file__).resolve().parent
-PAGES = ("Overview", "Live Inspection", "Model Analytics", "Research Benchmarks", "Methodology")
+PAGES = ("Live Inspection", "Overview", "Model Analytics", "Research Benchmarks", "Methodology")
 PLOT_CONFIG = {
     "displaylogo": False,
     "responsive": True,
@@ -58,12 +58,12 @@ def plot_layout(fig: go.Figure, *, height: int = 410) -> go.Figure:
     """Apply the restrained industrial chart treatment."""
     fig.update_layout(
         height=height,
-        margin=dict(l=22, r=18, t=58, b=32),
+        margin=dict(l=22, r=18, t=96, b=32),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(15,18,19,.82)",
-        font=dict(family="Segoe UI, Arial", color="#c7c9c6", size=13),
-        title_font=dict(color="#efede7", size=18),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        font=dict(family="Segoe UI Variable, Segoe UI, Arial", color="#c7c9c6", size=14),
+        title=dict(font=dict(color="#efede7", size=19), y=0.98, x=0.01, xanchor="left"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.16, xanchor="left", x=0),
         hoverlabel=dict(bgcolor="#15191b", bordercolor="#4b4f4e", font_color="#f1efe9"),
     )
     fig.update_xaxes(gridcolor="rgba(224,220,210,.07)", linecolor="rgba(224,220,210,.14)")
@@ -97,32 +97,8 @@ def render_overview() -> None:
     )
 
     section_title(
-        "An inspection workspace, not a demo dashboard.",
-        "The interface keeps the casting image, model state and decision evidence in one deliberate workflow.",
-    )
-    preview, copy = st.columns([1.65, 1], gap="large", vertical_alignment="center")
-    with preview:
-        st.image(ROOT / "assets" / "ui-reference.png", width="stretch")
-    with copy:
-        st.markdown(
-            """
-            ### Built around the operator’s question
-
-            Upload one casting image, verify the exact preprocessing input, choose an integrated architecture and inspect the resulting class, confidence and inference time.
-
-            The same evidence chain continues into comparative evaluation, missed-defect analysis and literature benchmarking—without presenting placeholder numbers as experimental findings.
-            """
-        )
-        st.button(
-            "Open model analytics",
-            width="stretch",
-            on_click=switch_page,
-            args=("Model Analytics",),
-        )
-
-    section_title(
-        "Architecture track",
-        "A compact research surface for baseline learning, regularized CNN development and transfer-learning comparisons.",
+        "From casting image to defensible decision.",
+        "One evidence chain connects image preparation, model inference and measured evaluation.",
     )
     architecture_rows = [
         ("Basic CNN", "Baseline", "Establishes a transparent convolutional reference point."),
@@ -140,8 +116,8 @@ def render_overview() -> None:
 def render_live_inspection() -> None:
     page_header(
         "Live Inspection",
-        "Upload a casting image, review its model-ready representation and run an integrated architecture when the trained artifact is available.",
-        "Inspection workspace",
+        "Upload a casting image and receive a local, artifact-backed defect classification with confidence and measured inference time.",
+        "Primary inspection workspace",
     )
     registry, registry_error = load_registry()
 
@@ -160,7 +136,7 @@ def render_live_inspection() -> None:
     if registry_error and "Awaiting" not in registry_error:
         st.warning(registry_error)
 
-    st.markdown("<div style='height:.55rem'></div>", unsafe_allow_html=True)
+    st.markdown("<div class='fv-inspection-rule'></div>", unsafe_allow_html=True)
     uploaded = st.file_uploader(
         "Casting image",
         type=("png", "jpg", "jpeg", "bmp", "tif", "tiff"),
@@ -175,6 +151,69 @@ def render_live_inspection() -> None:
         except (UnidentifiedImageError, OSError):
             st.error("This file could not be decoded as a supported image.")
 
+    inspect_col, info_col = st.columns([1, 2.25], gap="large", vertical_alignment="center")
+    with inspect_col:
+        inspect = st.button(
+            "Inspect casting",
+            type="primary",
+            width="stretch",
+            disabled=image is None,
+        )
+    with info_col:
+        if spec.path is None:
+            st.caption("Connect this architecture in `models/model_manifest.json` to enable inference.")
+        elif not spec.artifact_ready:
+            st.caption("Manifest connected; awaiting the configured model or weights artifact.")
+        else:
+            st.caption(
+                f"Ready to run {selected_name} locally at threshold {spec.threshold:.2f}. "
+                "No image data leaves this application."
+            )
+
+    st.markdown("<div class='fv-output-title'><span>Inspection output</span><small>Real model inference only</small></div>", unsafe_allow_html=True)
+    if inspect and image is not None:
+        try:
+            with st.spinner(f"Running {selected_name} inspection…"):
+                result = predict(image, spec)
+            result_tone = "defect" if result.label.lower().startswith("defect") else "clear"
+            st.markdown(f"""
+                <div class="fv-result {result_tone}">
+                    <div class="fv-result-main">
+                        <div class="fv-result-label">Predicted class</div>
+                        <div class="fv-result-value">{escape(result.label)}</div>
+                    </div>
+                    <div class="fv-result-stat"><span>Confidence</span><strong>{result.confidence:.2%}</strong></div>
+                    <div class="fv-result-stat"><span>Inference</span><strong>{result.inference_ms:.1f} ms</strong></div>
+                    <div class="fv-result-stat"><span>Architecture</span><strong>{escape(selected_name)}</strong></div>
+                </div>
+                <div class="fv-confidence-track"><span style="width:{result.confidence * 100:.2f}%"></span></div>
+                """, unsafe_allow_html=True)
+            probability_frame = pd.DataFrame(
+                {"class": list(result.probabilities), "probability": list(result.probabilities.values())}
+            )
+            probability_chart = px.bar(
+                probability_frame,
+                x="probability",
+                y="class",
+                orientation="h",
+                color_discrete_sequence=["#c87932"],
+                title="Class probability distribution",
+            )
+            probability_chart.update_xaxes(tickformat=".0%", range=[0, 1])
+            st.plotly_chart(plot_layout(probability_chart, height=300), width="stretch", config=PLOT_CONFIG)
+        except InferenceUnavailable as exc:
+            st.warning(str(exc))
+    else:
+        empty_state(
+            "No inspection result yet",
+            "Upload a casting image and run an integrated trained model. Predictions are never simulated.",
+            "chip",
+        )
+
+    section_title(
+        "Image evidence",
+        "Compare the submitted image with the exact notebook-matched representation passed to the model.",
+    )
     original_col, processed_col = st.columns(2, gap="large")
     with original_col:
         st.markdown("#### Original image")
@@ -199,65 +238,6 @@ def render_live_inspection() -> None:
                 f"{spec.color_mode.title()} · {spec.input_size[0]} × {spec.input_size[1]} px · "
                 f"{spec.resize_mode} resize · normalization: {spec.preprocessing.replace('_', ' ')}"
             )
-
-    inspect_col, info_col = st.columns([1, 2.25], gap="large", vertical_alignment="center")
-    with inspect_col:
-        inspect = st.button(
-            "Inspect casting",
-            type="primary",
-            width="stretch",
-            disabled=image is None,
-        )
-    with info_col:
-        if spec.path is None:
-            st.caption("Connect this architecture in `models/model_manifest.json` to enable inference.")
-        elif not spec.artifact_ready:
-            st.caption("Manifest connected; awaiting the configured model or weights artifact.")
-        else:
-            st.caption(
-                f"Ready to run {selected_name} locally at threshold {spec.threshold:.2f}. "
-                "No image data leaves this application."
-            )
-
-    section_title(
-        "Inspection output",
-        "Classification evidence is shown only after a real model completes inference.",
-    )
-    if inspect and image is not None:
-        try:
-            with st.spinner(f"Running {selected_name} inspection…"):
-                result = predict(image, spec)
-            st.markdown(
-                f"""
-                <div class="fv-result">
-                    <div class="fv-result-label">Predicted class</div>
-                    <div class="fv-result-value">{escape(result.label)}</div>
-                    <div class="fv-result-meta">Confidence {result.confidence:.2%} &nbsp;·&nbsp; {escape(selected_name)} &nbsp;·&nbsp; {result.inference_ms:.1f} ms</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            probability_frame = pd.DataFrame(
-                {"class": list(result.probabilities), "probability": list(result.probabilities.values())}
-            )
-            probability_chart = px.bar(
-                probability_frame,
-                x="probability",
-                y="class",
-                orientation="h",
-                color_discrete_sequence=["#c87932"],
-                title="Class probability distribution",
-            )
-            probability_chart.update_xaxes(tickformat=".0%", range=[0, 1])
-            st.plotly_chart(plot_layout(probability_chart, height=300), width="stretch", config=PLOT_CONFIG)
-        except InferenceUnavailable as exc:
-            st.warning(str(exc))
-    else:
-        empty_state(
-            "No inspection result yet",
-            "Upload a casting image and run an integrated trained model. Predictions are never simulated.",
-            "chip",
-        )
 
 
 def render_model_analytics() -> None:
@@ -296,6 +276,8 @@ def render_model_analytics() -> None:
         )
         if not long.empty and long["score"].max() <= 1.001:
             fig.update_yaxes(tickformat=".0%", range=[0, 1])
+        else:
+            fig.update_yaxes(ticksuffix="%", range=[0, 100])
         st.plotly_chart(plot_layout(fig), width="stretch", config=PLOT_CONFIG)
 
     section_title(
@@ -364,31 +346,6 @@ def render_model_analytics() -> None:
                 labels={"model": "Architecture", selected_measure: selected_measure.replace("_", " ").title()},
             )
             st.plotly_chart(plot_layout(fig, height=340), width="stretch", config=PLOT_CONFIG)
-
-    section_title(
-        "Exported experiment evidence",
-        "Rendered figures are preserved from the completed notebook alongside the interactive normalized artifacts.",
-    )
-    visualizations = {
-        "Dataset sample": "visualization_01.png",
-        "Basic CNN accuracy history": "visualization_02.png",
-        "Basic CNN loss history": "visualization_03.png",
-        "Exported confusion matrices": "visualization_04.png",
-        "Exported performance dashboard": "visualization_05.png",
-        "Notebook inference example": "visualization_07.png",
-    }
-    available_visualizations = {
-        label: ROOT / "artifacts" / "visualizations" / filename
-        for label, filename in visualizations.items()
-        if (ROOT / "artifacts" / "visualizations" / filename).exists()
-    }
-    if available_visualizations:
-        selected_visualization = st.selectbox("Notebook visualization", tuple(available_visualizations))
-        st.image(available_visualizations[selected_visualization], width="stretch")
-        st.caption("Direct export from the completed Colab notebook; values are not regenerated or substituted.")
-    else:
-        empty_state("Awaiting notebook figures", "No exported visualization files are available.", "image")
-
 
 def render_research_benchmarks() -> None:
     page_header(
@@ -472,7 +429,7 @@ def render_methodology() -> None:
     ]
     flow = "".join(
         f"<div class='fv-flow-step'><strong>{escape(short)}</strong><span>{escape(title)}</span></div>"
-        for short, title, _ in stages[:-1]
+        for short, title, _ in stages
     )
     st.markdown(f'<div class="fv-flow">{flow}</div>', unsafe_allow_html=True)
 
@@ -481,8 +438,8 @@ def render_methodology() -> None:
         "Each stage exists to protect validity, improve generalization or make the final comparison more decision-useful.",
     )
     detailed = "".join(
-        f"<div class='fv-stage'><div class='fv-stage-index'>{index:02d}</div><div><h3>{escape(title)}</h3><p>{escape(detail)}</p></div></div>"
-        for index, (_, title, detail) in enumerate(stages, start=1)
+        f"<div class='fv-stage'><div class='fv-stage-index'>{escape(short)}</div><div><h3>{escape(title)}</h3><p>{escape(detail)}</p></div></div>"
+        for short, title, detail in stages
     )
     st.markdown(detailed, unsafe_allow_html=True)
 
@@ -505,7 +462,9 @@ def render_methodology() -> None:
 
 
 def main() -> None:
-    st.session_state.setdefault("page", "Overview")
+    requested_page = st.query_params.get("page")
+    initial_page = requested_page if requested_page in PAGES else "Live Inspection"
+    st.session_state.setdefault("page", initial_page)
     sidebar_brand()
     st.sidebar.radio("Application navigation", PAGES, key="page")
     sidebar_footer()

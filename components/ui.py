@@ -66,7 +66,7 @@ def inject_styles() -> None:
             --fv-bronze-soft: #e2a363;
             --fv-green: #78a58e;
             --fv-red: #c36d63;
-            --fv-radius: 4px;
+            --fv-radius: 6px;
         }}
 
         html, body, [class*="css"] {{
@@ -75,9 +75,7 @@ def inject_styles() -> None:
 
         .stApp {{
             color: var(--fv-text);
-            background:
-                radial-gradient(circle at 74% 8%, rgba(117, 75, 40, .10), transparent 32rem),
-                var(--fv-bg);
+            background: radial-gradient(circle at 78% 3%, rgba(117, 75, 40, .12), transparent 34rem), var(--fv-bg);
         }}
 
         [data-testid="stHeader"] {{
@@ -86,8 +84,8 @@ def inject_styles() -> None:
         }}
 
         [data-testid="stMainBlockContainer"] {{
-            max-width: 1480px;
-            padding: 2.2rem 3.2rem 4rem;
+            max-width: 1520px;
+            padding: 2.35rem clamp(1.5rem, 3vw, 3.6rem) 4.5rem;
         }}
 
         [data-testid="stSidebar"] {{
@@ -194,12 +192,12 @@ def inject_styles() -> None:
             position: relative;
             overflow: hidden;
             border: 1px solid var(--fv-line);
-            border-radius: 6px;
+            border-radius: 8px;
             background-position: center;
             background-size: cover;
             display: flex;
             align-items: center;
-            box-shadow: 0 28px 70px rgba(0,0,0,.35);
+            box-shadow: 0 30px 80px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.035);
         }}
         .fv-hero:after {{
             content: "";
@@ -231,21 +229,21 @@ def inject_styles() -> None:
         .fv-page-head {{
             position: relative;
             overflow: hidden;
-            min-height: 190px;
+            min-height: 230px;
             display: flex;
             align-items: flex-end;
-            padding: 2.1rem 2.35rem;
+            padding: 2.55rem 2.8rem;
             margin-bottom: 2rem;
             border: 1px solid var(--fv-line);
-            border-radius: 5px;
+            border-radius: 8px;
             background-image: linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.78) 47%, rgba(7,9,10,.12) 100%), url('{metal}');
             background-size: cover;
             background-position: center right;
         }}
-        .fv-page-head h1 {{ font-size: clamp(2.25rem, 4vw, 4.1rem) !important; margin: 0 0 .55rem !important; }}
-        .fv-page-head p {{ color: #aeb2b0; font-size: 1.02rem; margin: 0; max-width: 690px; }}
+        .fv-page-head h1 {{ font-size: clamp(2.65rem, 4.7vw, 4.8rem) !important; line-height: 1 !important; margin: 0 0 .8rem !important; }}
+        .fv-page-head p {{ color: #b4b8b5; font-size: 1.06rem; margin: 0; max-width: 720px; }}
 
-        .fv-section-title {{ margin: 3.8rem 0 1.35rem; }}
+        .fv-section-title {{ margin: 3.4rem 0 1.25rem; }}
         .fv-section-title h2 {{ font-size: clamp(1.7rem, 2.5vw, 2.5rem) !important; margin: 0 0 .55rem !important; }}
         .fv-section-title p {{ max-width: 720px; color: var(--fv-muted); margin: 0; }}
 
@@ -307,19 +305,34 @@ def inject_styles() -> None:
         .fv-status-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #777; box-shadow: 0 0 0 4px rgba(119,119,119,.10); }}
         .fv-status.ready .fv-status-dot {{ background: var(--fv-green); box-shadow: 0 0 0 4px rgba(120,165,142,.10); }}
 
+        .fv-output-title {{ display:flex; align-items:baseline; justify-content:space-between; margin:2.6rem 0 1rem; border-bottom:1px solid var(--fv-line); padding-bottom:.8rem; }}
+        .fv-output-title span {{ color:#eeeae2; font-size:1.35rem; font-weight:600; letter-spacing:-.02em; }}
+        .fv-output-title small {{ color:#747a77; font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; }}
+        .fv-inspection-rule {{ height:1px; background:linear-gradient(90deg, var(--fv-bronze), var(--fv-line) 20%, transparent); margin:1.2rem 0 1.35rem; }}
+
         .fv-result {{
-            padding: 2rem;
+            display:grid;
+            grid-template-columns:minmax(260px, 1.7fr) repeat(3, minmax(120px, .8fr));
+            align-items:center;
+            gap:1.35rem;
+            padding:1.7rem 1.9rem;
             border-left: 3px solid var(--fv-bronze);
-            background: linear-gradient(90deg, rgba(200,121,50,.10), rgba(20,24,26,.9) 35%);
+            background: linear-gradient(100deg, rgba(200,121,50,.12), rgba(20,24,26,.96) 38%);
             border-top: 1px solid var(--fv-line);
             border-right: 1px solid var(--fv-line);
             border-bottom: 1px solid var(--fv-line);
         }}
         .fv-result-label {{ color: var(--fv-muted); font-size: .78rem; letter-spacing: .13em; text-transform: uppercase; }}
-        .fv-result-value {{ font-size: 2.15rem; font-weight: 600; letter-spacing: -.03em; margin: .35rem 0; }}
-        .fv-result-meta {{ color: #979b99; font-size: .88rem; }}
+        .fv-result.defect {{ border-left-color:var(--fv-red); background:linear-gradient(100deg, rgba(195,109,99,.12), rgba(20,24,26,.96) 38%); }}
+        .fv-result.clear {{ border-left-color:var(--fv-green); background:linear-gradient(100deg, rgba(120,165,142,.10), rgba(20,24,26,.96) 38%); }}
+        .fv-result-value {{ font-size:clamp(2rem, 3.5vw, 3.35rem); line-height:1; font-weight:620; letter-spacing:-.045em; margin:.45rem 0 0; }}
+        .fv-result-stat {{ border-left:1px solid var(--fv-line); padding-left:1.15rem; min-height:3.3rem; display:flex; flex-direction:column; justify-content:center; }}
+        .fv-result-stat span {{ color:#7f8582; font-size:.74rem; text-transform:uppercase; letter-spacing:.11em; }}
+        .fv-result-stat strong {{ color:#e2e1db; font-size:1rem; font-weight:600; margin-top:.3rem; }}
+        .fv-confidence-track {{ height:3px; background:#181c1e; overflow:hidden; }}
+        .fv-confidence-track span {{ display:block; height:100%; background:linear-gradient(90deg, #8d5426, #dda05f); }}
 
-        .fv-flow {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 1.5rem 0 2.2rem; }}
+        .fv-flow {{ display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 1.5rem 0 2.2rem; }}
         .fv-flow-step {{ position: relative; padding: 1.25rem 1.1rem; border-top: 1px solid var(--fv-line-strong); }}
         .fv-flow-step:before {{ content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--fv-bronze); }}
         .fv-flow-step strong {{ display: block; color: #e5e3dc; font-size: .9rem; margin-bottom: .4rem; }}
@@ -332,9 +345,9 @@ def inject_styles() -> None:
 
         .stButton > button, .stDownloadButton > button {{
             min-height: 2.9rem;
-            border-radius: 3px;
+            border-radius: 4px;
             border: 1px solid rgba(213, 137, 68, .75);
-            background: linear-gradient(180deg, #c87a35, #9f5420);
+            background: linear-gradient(180deg, #cf813b, #9f5420);
             color: white;
             font-weight: 620;
             padding: .6rem 1.25rem;
@@ -358,7 +371,7 @@ def inject_styles() -> None:
         [data-testid="stFileUploaderDropzone"] {{
             background: transparent;
             border: 1px dashed rgba(226,218,204,.25);
-            min-height: 155px;
+            min-height: 145px;
         }}
         [data-testid="stFileUploaderDropzoneInstructions"] span {{ color: #d5d3cd; }}
 
@@ -382,13 +395,18 @@ def inject_styles() -> None:
             .fv-spec {{ border-right: 0; border-bottom: 1px solid var(--fv-line); }}
             .fv-spec:last-child {{ border-bottom: 0; }}
             .fv-flow {{ grid-template-columns: 1fr 1fr; gap: .8rem; }}
+            .fv-result {{ grid-template-columns:1fr 1fr; }}
+            .fv-result-main {{ grid-column:1 / -1; }}
         }}
 
         @media (max-width: 600px) {{
             .fv-hero h1 {{ font-size: 3rem !important; }}
-            .fv-page-head {{ min-height: 170px; padding: 1.5rem; }}
+            .fv-page-head {{ min-height: 190px; padding: 1.5rem; background-position:68% center; }}
             .fv-flow {{ grid-template-columns: 1fr; }}
             .fv-stage {{ grid-template-columns: 1fr; gap: .4rem; }}
+            .fv-result {{ grid-template-columns:1fr; padding:1.35rem; }}
+            .fv-result-stat {{ border-left:0; border-top:1px solid var(--fv-line); padding: .8rem 0 0; }}
+            .fv-output-title {{ align-items:flex-start; flex-direction:column; gap:.35rem; }}
         }}
         </style>
         """,
@@ -412,7 +430,7 @@ def sidebar_brand() -> None:
 
 def sidebar_footer() -> None:
     st.sidebar.markdown(
-        '<div class="fv-side-foot">PHASE 02 &nbsp;·&nbsp; MODEL INTEGRATION<br>Verified offline inspection workspace</div>',
+        '<div class="fv-side-foot">PHASE 03 &nbsp;·&nbsp; RESEARCH INTEGRATION<br>Verified offline inspection workspace</div>',
         unsafe_allow_html=True,
     )
 
