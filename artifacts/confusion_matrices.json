@@ -1,0 +1,18 @@
+{
+  "Basic CNN": {
+    "labels": ["Defective", "Non-defective"],
+    "matrix": [[453, 0], [11, 251]]
+  },
+  "Improved CNN": {
+    "labels": ["Defective", "Non-defective"],
+    "matrix": [[411, 42], [101, 161]]
+  },
+  "MobileNetV2": {
+    "labels": ["Defective", "Non-defective"],
+    "matrix": [[450, 3], [0, 262]]
+  },
+  "EfficientNetB0": {
+    "labels": ["Defective", "Non-defective"],
+    "matrix": [[453, 0], [0, 262]]
+  }
+}

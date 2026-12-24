@@ -1,0 +1,17 @@
+{
+    "model": "EfficientNetB0",
+    "image_size": [
+        128,
+        128
+    ],
+    "color_mode": "grayscale",
+    "classes": [
+        "Defective",
+        "Non-defective"
+    ],
+    "threshold": 0.5,
+    "validation_accuracy": 99.466872215271,
+    "test_accuracy": 100.0,
+    "parameters": 4131620,
+    "tensorflow_version": "2.22.0"
+}

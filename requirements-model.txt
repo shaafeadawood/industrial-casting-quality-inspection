@@ -1,5 +1,4 @@
 -r requirements.txt
 
-# Install this optional layer when trained Keras artifacts are ready.
-# TensorFlow currently requires a supported Python release (3.10-3.13).
-tensorflow>=2.18,<2.22
+# Matches the TensorFlow version recorded by the completed training export.
+tensorflow==2.22.0

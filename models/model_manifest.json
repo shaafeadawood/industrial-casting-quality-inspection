@@ -1,0 +1,18 @@
+{
+  "model_info": "model_info.json",
+  "models": [
+    {
+      "name": "EfficientNetB0",
+      "path": "best_model.keras",
+      "weights_path": "best_model.weights.h5",
+      "input_size": [128, 128],
+      "color_mode": "grayscale",
+      "class_names": ["Defective", "Non-defective"],
+      "preprocessing": "scale_0_1",
+      "resize_mode": "stretch",
+      "threshold": 0.5,
+      "loader": "efficientnet_b0_grayscale",
+      "parameters": 4131620
+    }
+  ]
+}

@@ -412,7 +412,7 @@ def sidebar_brand() -> None:
 
 def sidebar_footer() -> None:
     st.sidebar.markdown(
-        '<div class="fv-side-foot">PHASE 01 &nbsp;·&nbsp; APPLICATION FOUNDATION<br>Offline-ready inspection workspace</div>',
+        '<div class="fv-side-foot">PHASE 02 &nbsp;·&nbsp; MODEL INTEGRATION<br>Verified offline inspection workspace</div>',
         unsafe_allow_html=True,
     )
 

@@ -1,22 +1,22 @@
 # FoundryVision AI
 
 FoundryVision AI is a premium, local-first Streamlit workspace for an industrial
-casting defect classification research project. Phase 1 provides the complete
-interface, artifact contracts and safe inference foundation while the trained
-models and evaluation exports are being finalized.
+casting defect classification research project. The application integrates the
+completed EfficientNetB0 export, measured four-model results and notebook-rendered
+evidence.
 
 The application never fabricates predictions, metrics or literature results.
 Missing artifacts produce explicit, useful empty states instead of runtime
 failures or demonstration values that could be mistaken for evidence.
 
-## Phase 1 capabilities
+## Application capabilities
 
 - Cinematic overview built from the supplied local industrial imagery.
 - Live image upload with original and deterministic model-ready previews.
 - Architecture selection for Basic CNN, Improved CNN, MobileNetV2 and
   EfficientNetB0.
-- Lazy TensorFlow loading, validated model metadata and safe missing-model
-  behavior.
+- TensorFlow 2.22 inference with validated model metadata and an exact,
+  weights-based fallback for safely handling serialized Lambda layers.
 - Interactive Plotly surfaces for measured classification metrics, confusion
   matrices, missed defects and model complexity.
 - Source-aware literature versus experiment comparison.
@@ -26,39 +26,36 @@ failures or demonstration values that could be mistaken for evidence.
 
 ## Start the application
 
-Python 3.10–3.13 is recommended. The UI can run without TensorFlow until a model
-artifact is ready.
+Python 3.13 is recommended for the verified TensorFlow 2.22 environment.
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-model.txt
 streamlit run app.py
 ```
 
 Open `http://localhost:8501` if Streamlit does not open a browser automatically.
 
-When Keras model artifacts are ready, install the optional inference layer:
-
-```powershell
-python -m pip install -r requirements-model.txt
-```
-
 ## Model integration
 
-Place exported `.keras` files in `models/` and create
-`models/model_manifest.json`. Paths are resolved inside `models/` and cannot
-escape that directory.
+`models/model_info.json` is the runtime source of truth for the selected
+architecture, input size, color mode, class order, threshold and parameter
+count. `models/model_manifest.json` maps it to local artifacts.
 
 ```json
 {
   "models": [
     {
       "name": "EfficientNetB0",
-      "path": "efficientnetb0.keras",
-      "input_size": [224, 224],
-      "class_names": ["ok", "defective"],
-      "preprocessing": "scale_0_1"
+      "path": "best_model.keras",
+      "weights_path": "best_model.weights.h5",
+      "input_size": [128, 128],
+      "class_names": ["Defective", "Non-defective"],
+      "color_mode": "grayscale",
+      "preprocessing": "scale_0_1",
+      "threshold": 0.5,
+      "loader": "efficientnet_b0_grayscale"
     }
   ]
 }
@@ -70,9 +67,9 @@ Supported preprocessing values are:
 - `scale_minus1_1` — converts RGB pixels to -1–1.
 - `none` — leaves float RGB pixels in the 0–255 range.
 
-The manifest must match the exact preprocessing and class order used during
-training. A one-output sigmoid model requires exactly two class names; a
-multi-output model requires one class name per output value.
+The notebook contract is grayscale conversion, 128 × 128 stretch resize,
+0–1 normalization and a sigmoid where class 1 is `Non-defective`. The model
+internally converts grayscale to RGB and restores the 0–255 EfficientNet range.
 
 ## Evaluation artifact contracts
 
@@ -135,11 +132,12 @@ services/artifacts.py     Validated evaluation artifact readers
 services/inference.py     Manifest-backed Keras inference service
 artifacts/                Export destination for evaluation evidence
 models/                   Export destination for trained Keras models
+notebooks/                Completed Colab research notebook
 tests/                    Fast foundation checks
 ```
 
 ## Git and data hygiene
 
-Large model files and generated binary evaluation artifacts are ignored by Git.
-Small, reviewable CSV and JSON evidence exports can be committed when verified.
+Large model files are tracked through Git LFS. Reviewable CSV, JSON and PNG
+evidence exports are committed normally.
 Never commit `.streamlit/secrets.toml` or local virtual environments.

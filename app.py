@@ -83,13 +83,13 @@ def render_overview() -> None:
             args=("Live Inspection",),
         )
     with note:
-        st.caption("Model-safe by design — the workspace remains operational while trained artifacts are being exported.")
+        st.caption("Verified EfficientNetB0 inference and measured evaluation evidence are integrated for offline use.")
 
     st.markdown(
         """
         <div class="fv-spec-row">
             <div class="fv-spec"><strong>Four architectures</strong><span>Basic CNN, Improved CNN, MobileNetV2 and EfficientNetB0</span></div>
-            <div class="fv-spec"><strong>Artifact-driven evidence</strong><span>Measured results appear only after verified exports are supplied</span></div>
+            <div class="fv-spec"><strong>Artifact-driven evidence</strong><span>Measured results are loaded from the completed notebook exports</span></div>
             <div class="fv-spec"><strong>Local operation</strong><span>Images, styling and model execution remain available offline</span></div>
         </div>
         """,
@@ -146,8 +146,10 @@ def render_live_inspection() -> None:
     registry, registry_error = load_registry()
 
     controls, state = st.columns([1.4, 1], gap="large", vertical_alignment="bottom")
+    model_names = tuple(registry)
+    active_index = next((index for index, name in enumerate(model_names) if registry[name].active), 0)
     with controls:
-        selected_name = st.selectbox("Selected architecture", tuple(registry), index=3)
+        selected_name = st.selectbox("Selected architecture", model_names, index=active_index)
     spec = registry[selected_name]
     with state:
         if spec.artifact_ready:
@@ -187,14 +189,15 @@ def render_live_inspection() -> None:
         if image is None:
             empty_state(
                 "Preprocessing preview",
-                "The deterministic center crop, RGB conversion and resize will appear here.",
+                "The notebook-matched grayscale conversion and 128 × 128 stretch resize will appear here.",
                 "scan",
             )
         else:
-            preview = prepare_preview(image, spec.input_size)
+            preview = prepare_preview(image, spec.input_size, spec.color_mode, spec.resize_mode)
             st.image(preview, width="stretch")
             st.caption(
-                f"RGB · {spec.input_size[0]} × {spec.input_size[1]} px · normalization: {spec.preprocessing.replace('_', ' ')}"
+                f"{spec.color_mode.title()} · {spec.input_size[0]} × {spec.input_size[1]} px · "
+                f"{spec.resize_mode} resize · normalization: {spec.preprocessing.replace('_', ' ')}"
             )
 
     inspect_col, info_col = st.columns([1, 2.25], gap="large", vertical_alignment="center")
@@ -208,10 +211,13 @@ def render_live_inspection() -> None:
     with info_col:
         if spec.path is None:
             st.caption("Connect this architecture in `models/model_manifest.json` to enable inference.")
-        elif not spec.path.exists():
-            st.caption(f"Manifest connected; awaiting `{spec.path.name}` in the models directory.")
+        elif not spec.artifact_ready:
+            st.caption("Manifest connected; awaiting the configured model or weights artifact.")
         else:
-            st.caption(f"Ready to run `{spec.path.name}` locally. No image data leaves this application.")
+            st.caption(
+                f"Ready to run {selected_name} locally at threshold {spec.threshold:.2f}. "
+                "No image data leaves this application."
+            )
 
     section_title(
         "Inspection output",
@@ -359,6 +365,30 @@ def render_model_analytics() -> None:
             )
             st.plotly_chart(plot_layout(fig, height=340), width="stretch", config=PLOT_CONFIG)
 
+    section_title(
+        "Exported experiment evidence",
+        "Rendered figures are preserved from the completed notebook alongside the interactive normalized artifacts.",
+    )
+    visualizations = {
+        "Dataset sample": "visualization_01.png",
+        "Basic CNN accuracy history": "visualization_02.png",
+        "Basic CNN loss history": "visualization_03.png",
+        "Exported confusion matrices": "visualization_04.png",
+        "Exported performance dashboard": "visualization_05.png",
+        "Notebook inference example": "visualization_07.png",
+    }
+    available_visualizations = {
+        label: ROOT / "artifacts" / "visualizations" / filename
+        for label, filename in visualizations.items()
+        if (ROOT / "artifacts" / "visualizations" / filename).exists()
+    }
+    if available_visualizations:
+        selected_visualization = st.selectbox("Notebook visualization", tuple(available_visualizations))
+        st.image(available_visualizations[selected_visualization], width="stretch")
+        st.caption("Direct export from the completed Colab notebook; values are not regenerated or substituted.")
+    else:
+        empty_state("Awaiting notebook figures", "No exported visualization files are available.", "image")
+
 
 def render_research_benchmarks() -> None:
     page_header(
@@ -392,6 +422,13 @@ def render_research_benchmarks() -> None:
             """,
             unsafe_allow_html=True,
         )
+        exported_comparison = ROOT / "artifacts" / "visualizations" / "visualization_06.png"
+        if exported_comparison.exists():
+            st.image(exported_comparison, width="stretch")
+            st.caption(
+                "Notebook-exported proposal comparison. Source-level literature records were not included in the artifact bundle, "
+                "so the interactive verified benchmark table remains intentionally disabled."
+            )
         return
 
     frame = benchmarks.data

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS_DIR = ROOT / "artifacts"
 
 METRIC_COLUMNS = ["model", "accuracy", "precision", "recall", "f1_score"]
-OPTIONAL_METRIC_COLUMNS = ["parameters", "inference_ms", "false_negatives"]
+OPTIONAL_METRIC_COLUMNS = ["validation_accuracy", "parameters", "inference_ms", "false_negatives"]
 BENCHMARK_COLUMNS = ["source", "year", "model", "dataset", "result_type"]
 BENCHMARK_METRICS = ["accuracy", "precision", "recall", "f1_score"]
 
