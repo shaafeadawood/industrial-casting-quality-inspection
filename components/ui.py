@@ -1,0 +1,484 @@
+"""Visual system and small UI primitives for the Streamlit application."""
+
+from __future__ import annotations
+
+import base64
+from functools import lru_cache
+from html import escape
+from pathlib import Path
+
+import streamlit as st
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+
+
+@lru_cache(maxsize=4)
+def image_data_uri(filename: str) -> str:
+    """Return a local image as a data URI so the interface remains offline-safe."""
+    path = ASSETS / filename
+    if not path.exists():
+        return ""
+    mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{encoded}"
+
+
+def icon(name: str, size: int = 20) -> str:
+    """Minimal inline SVG icon set; no network icon dependency is required."""
+    paths = {
+        "aperture": '<circle cx="12" cy="12" r="9"/><path d="M14.3 3.3 10 10.5M20.6 8.2l-8.5.1M18.3 17.2 14 10M9.7 20.7l4.3-7.2M3.4 15.8l8.5-.1M5.7 6.8 10 14"/>',
+        "upload": '<path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M5 15v4h14v-4"/>',
+        "scan": '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/>',
+        "chart": '<path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/>',
+        "layers": '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+        "flask": '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/>',
+        "chip": '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v5m6-5v5M9 18v5m6-5v5M1 9h5m-5 6h5m12-6h5m-5 6h5"/>',
+        "image": '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+        "check": '<path d="m5 12 4 4L19 6"/>',
+        "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        "shield": '<path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/>',
+    }
+    body = paths.get(name, paths["aperture"])
+    return (
+        f'<svg viewBox="0 0 24 24" width="{size}" height="{size}" '
+        'fill="none" stroke="currentColor" stroke-width="1.7" '
+        f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{body}</svg>'
+    )
+
+
+def inject_styles() -> None:
+    """Apply the complete FoundryVision visual system."""
+    metal = image_data_uri("metal-background.png")
+    st.markdown(
+        f"""
+        <style>
+        :root {{
+            --fv-bg: #080a0b;
+            --fv-panel: #101315;
+            --fv-panel-2: #15191b;
+            --fv-line: rgba(228, 224, 214, .14);
+            --fv-line-strong: rgba(228, 224, 214, .28);
+            --fv-text: #f1efe9;
+            --fv-muted: #9fa2a1;
+            --fv-bronze: #c87932;
+            --fv-bronze-soft: #e2a363;
+            --fv-green: #78a58e;
+            --fv-red: #c36d63;
+            --fv-radius: 4px;
+        }}
+
+        html, body, [class*="css"] {{
+            font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+        }}
+
+        .stApp {{
+            color: var(--fv-text);
+            background:
+                radial-gradient(circle at 74% 8%, rgba(117, 75, 40, .10), transparent 32rem),
+                var(--fv-bg);
+        }}
+
+        [data-testid="stHeader"] {{
+            background: transparent;
+            height: 2.25rem;
+        }}
+
+        [data-testid="stMainBlockContainer"] {{
+            max-width: 1480px;
+            padding: 2.2rem 3.2rem 4rem;
+        }}
+
+        [data-testid="stSidebar"] {{
+            background: linear-gradient(180deg, #0d0f10 0%, #090b0c 100%);
+            border-right: 1px solid var(--fv-line);
+            min-width: 278px;
+            max-width: 278px;
+        }}
+
+        [data-testid="stSidebarContent"] {{ padding: 1.5rem 1.1rem 2rem; }}
+
+        .fv-brand {{
+            padding: .45rem .35rem 1.7rem;
+            border-bottom: 1px solid var(--fv-line);
+            margin-bottom: 1.2rem;
+        }}
+
+        .fv-brand-mark {{
+            color: var(--fv-bronze-soft);
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin-bottom: .7rem;
+        }}
+
+        .fv-brand-name {{
+            color: var(--fv-text);
+            font-size: 1.25rem;
+            font-weight: 650;
+            letter-spacing: -.03em;
+        }}
+
+        .fv-brand-name span {{ color: var(--fv-bronze-soft); }}
+
+        .fv-brand-sub {{
+            color: #858988;
+            font-size: .69rem;
+            line-height: 1.65;
+            letter-spacing: .19em;
+            text-transform: uppercase;
+        }}
+
+        [data-testid="stSidebar"] [data-testid="stRadio"] > label {{ display: none; }}
+        [data-testid="stSidebar"] [role="radiogroup"] {{ gap: .42rem; }}
+        [data-testid="stSidebar"] [role="radiogroup"] label {{
+            min-height: 3rem;
+            padding: .72rem .8rem;
+            border: 1px solid transparent;
+            border-radius: var(--fv-radius);
+            color: #b5b8b6;
+            transition: background .2s ease, border-color .2s ease, color .2s ease;
+        }}
+        [data-testid="stSidebar"] [role="radiogroup"] label:hover {{
+            background: rgba(255,255,255,.035);
+            color: var(--fv-text);
+        }}
+        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{
+            background: linear-gradient(90deg, rgba(166, 91, 30, .38), rgba(108, 66, 34, .12));
+            border-color: rgba(200, 121, 50, .34);
+            color: #fff;
+        }}
+        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {{ font-size: .92rem; }}
+        [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {{ display: none; }}
+        [data-testid="stSidebar"] div[data-testid="stRadio"] input {{ display: none; }}
+
+        .fv-side-foot {{
+            margin-top: 1.7rem;
+            padding: 1rem .4rem 0;
+            border-top: 1px solid var(--fv-line);
+            color: #696d6c;
+            font-size: .72rem;
+            line-height: 1.6;
+            letter-spacing: .05em;
+        }}
+
+        h1, h2, h3 {{
+            color: var(--fv-text) !important;
+            letter-spacing: -.035em !important;
+            font-weight: 520 !important;
+        }}
+
+        p {{ line-height: 1.68; }}
+
+        .fv-eyebrow {{
+            display: flex;
+            align-items: center;
+            gap: .7rem;
+            color: var(--fv-bronze-soft);
+            font-size: .75rem;
+            font-weight: 650;
+            letter-spacing: .17em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }}
+        .fv-eyebrow:after {{
+            content: "";
+            width: 3.5rem;
+            height: 1px;
+            background: linear-gradient(90deg, var(--fv-bronze), transparent);
+        }}
+
+        .fv-hero {{
+            min-height: 550px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid var(--fv-line);
+            border-radius: 6px;
+            background-position: center;
+            background-size: cover;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 28px 70px rgba(0,0,0,.35);
+        }}
+        .fv-hero:after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-shadow: inset 0 0 100px rgba(0,0,0,.48);
+        }}
+        .fv-hero-copy {{
+            position: relative;
+            z-index: 1;
+            width: min(650px, 65%);
+            padding: clamp(2rem, 5vw, 5.25rem);
+        }}
+        .fv-hero h1 {{
+            font-size: clamp(3.1rem, 6.1vw, 6.35rem) !important;
+            line-height: .94 !important;
+            margin: 0 0 1.4rem !important;
+            max-width: 780px;
+            text-wrap: balance;
+        }}
+        .fv-hero p {{
+            max-width: 560px;
+            margin: 0;
+            color: #bdc0be;
+            font-size: clamp(1rem, 1.45vw, 1.25rem);
+        }}
+
+        .fv-page-head {{
+            position: relative;
+            overflow: hidden;
+            min-height: 190px;
+            display: flex;
+            align-items: flex-end;
+            padding: 2.1rem 2.35rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--fv-line);
+            border-radius: 5px;
+            background-image: linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.78) 47%, rgba(7,9,10,.12) 100%), url('{metal}');
+            background-size: cover;
+            background-position: center right;
+        }}
+        .fv-page-head h1 {{ font-size: clamp(2.25rem, 4vw, 4.1rem) !important; margin: 0 0 .55rem !important; }}
+        .fv-page-head p {{ color: #aeb2b0; font-size: 1.02rem; margin: 0; max-width: 690px; }}
+
+        .fv-section-title {{ margin: 3.8rem 0 1.35rem; }}
+        .fv-section-title h2 {{ font-size: clamp(1.7rem, 2.5vw, 2.5rem) !important; margin: 0 0 .55rem !important; }}
+        .fv-section-title p {{ max-width: 720px; color: var(--fv-muted); margin: 0; }}
+
+        .fv-panel {{
+            background: linear-gradient(145deg, rgba(20,24,26,.96), rgba(12,15,16,.98));
+            border: 1px solid var(--fv-line);
+            border-radius: var(--fv-radius);
+            padding: 1.35rem;
+            min-height: 100%;
+        }}
+        .fv-panel-label {{
+            color: #c8cac7;
+            font-size: .76rem;
+            font-weight: 650;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+            margin-bottom: .72rem;
+        }}
+
+        .fv-spec-row {{
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin-top: 1rem;
+            border-top: 1px solid var(--fv-line);
+            border-bottom: 1px solid var(--fv-line);
+        }}
+        .fv-spec {{ padding: 1.25rem 1.2rem; border-right: 1px solid var(--fv-line); }}
+        .fv-spec:last-child {{ border-right: 0; }}
+        .fv-spec strong {{ display: block; font-size: .98rem; font-weight: 600; color: #e8e6df; margin-bottom: .32rem; }}
+        .fv-spec span {{ color: #858987; font-size: .82rem; }}
+
+        .fv-empty {{
+            min-height: 230px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px dashed rgba(222,218,207,.20);
+            border-radius: var(--fv-radius);
+            padding: 2rem;
+            background: rgba(255,255,255,.012);
+        }}
+        .fv-empty-icon {{ color: #777c79; margin-bottom: .8rem; }}
+        .fv-empty strong {{ font-size: 1.05rem; font-weight: 580; color: #d7d5cf; }}
+        .fv-empty p {{ color: #7f8482; max-width: 480px; font-size: .88rem; margin: .45rem 0 0; }}
+
+        .fv-status {{
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            color: #aeb1af;
+            font-size: .84rem;
+            padding: .72rem .9rem;
+            background: #101315;
+            border: 1px solid var(--fv-line);
+            border-radius: var(--fv-radius);
+        }}
+        .fv-status-dot {{ width: 7px; height: 7px; border-radius: 50%; background: #777; box-shadow: 0 0 0 4px rgba(119,119,119,.10); }}
+        .fv-status.ready .fv-status-dot {{ background: var(--fv-green); box-shadow: 0 0 0 4px rgba(120,165,142,.10); }}
+
+        .fv-result {{
+            padding: 2rem;
+            border-left: 3px solid var(--fv-bronze);
+            background: linear-gradient(90deg, rgba(200,121,50,.10), rgba(20,24,26,.9) 35%);
+            border-top: 1px solid var(--fv-line);
+            border-right: 1px solid var(--fv-line);
+            border-bottom: 1px solid var(--fv-line);
+        }}
+        .fv-result-label {{ color: var(--fv-muted); font-size: .78rem; letter-spacing: .13em; text-transform: uppercase; }}
+        .fv-result-value {{ font-size: 2.15rem; font-weight: 600; letter-spacing: -.03em; margin: .35rem 0; }}
+        .fv-result-meta {{ color: #979b99; font-size: .88rem; }}
+
+        .fv-flow {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 1.5rem 0 2.2rem; }}
+        .fv-flow-step {{ position: relative; padding: 1.25rem 1.1rem; border-top: 1px solid var(--fv-line-strong); }}
+        .fv-flow-step:before {{ content: ""; position: absolute; top: -4px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--fv-bronze); }}
+        .fv-flow-step strong {{ display: block; color: #e5e3dc; font-size: .9rem; margin-bottom: .4rem; }}
+        .fv-flow-step span {{ color: #7e8381; font-size: .77rem; line-height: 1.55; }}
+
+        .fv-stage {{ display: grid; grid-template-columns: 68px 1fr; gap: 1.25rem; padding: 1.45rem 0; border-top: 1px solid var(--fv-line); }}
+        .fv-stage-index {{ color: var(--fv-bronze-soft); font-size: .78rem; letter-spacing: .13em; padding-top: .2rem; }}
+        .fv-stage h3 {{ font-size: 1.15rem !important; margin: 0 0 .45rem !important; }}
+        .fv-stage p {{ color: #949895; margin: 0; max-width: 820px; font-size: .9rem; }}
+
+        .stButton > button, .stDownloadButton > button {{
+            min-height: 2.9rem;
+            border-radius: 3px;
+            border: 1px solid rgba(213, 137, 68, .75);
+            background: linear-gradient(180deg, #c87a35, #9f5420);
+            color: white;
+            font-weight: 620;
+            padding: .6rem 1.25rem;
+            transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+        }}
+        .stButton > button:hover, .stDownloadButton > button:hover {{
+            border-color: #eca65e;
+            color: white;
+            filter: brightness(1.08);
+            box-shadow: 0 8px 24px rgba(169, 88, 28, .22);
+            transform: translateY(-1px);
+        }}
+        .stButton > button:focus {{ box-shadow: 0 0 0 2px rgba(200,121,50,.28); }}
+
+        [data-testid="stFileUploader"] {{
+            border: 1px solid var(--fv-line);
+            background: linear-gradient(145deg, #121517, #0d1011);
+            border-radius: var(--fv-radius);
+            padding: .6rem;
+        }}
+        [data-testid="stFileUploaderDropzone"] {{
+            background: transparent;
+            border: 1px dashed rgba(226,218,204,.25);
+            min-height: 155px;
+        }}
+        [data-testid="stFileUploaderDropzoneInstructions"] span {{ color: #d5d3cd; }}
+
+        [data-baseweb="select"] > div, [data-testid="stNumberInput"] input {{
+            background: #111416 !important;
+            border-color: var(--fv-line-strong) !important;
+            border-radius: 3px !important;
+        }}
+
+        [data-testid="stDataFrame"] {{ border: 1px solid var(--fv-line); border-radius: 3px; }}
+        [data-testid="stImage"] img {{ border-radius: 3px; border: 1px solid var(--fv-line); }}
+        [data-testid="stAlert"] {{ border-radius: 3px; border: 1px solid var(--fv-line); background: #111416; }}
+
+        hr {{ border-color: var(--fv-line) !important; }}
+
+        @media (max-width: 900px) {{
+            [data-testid="stMainBlockContainer"] {{ padding: 1.4rem 1.2rem 3rem; }}
+            .fv-hero {{ min-height: 510px; background-position: 64% center; }}
+            .fv-hero-copy {{ width: 100%; padding: 2.2rem; background: linear-gradient(90deg, rgba(5,7,8,.93), rgba(5,7,8,.50), transparent); }}
+            .fv-spec-row {{ grid-template-columns: 1fr; }}
+            .fv-spec {{ border-right: 0; border-bottom: 1px solid var(--fv-line); }}
+            .fv-spec:last-child {{ border-bottom: 0; }}
+            .fv-flow {{ grid-template-columns: 1fr 1fr; gap: .8rem; }}
+        }}
+
+        @media (max-width: 600px) {{
+            .fv-hero h1 {{ font-size: 3rem !important; }}
+            .fv-page-head {{ min-height: 170px; padding: 1.5rem; }}
+            .fv-flow {{ grid-template-columns: 1fr; }}
+            .fv-stage {{ grid-template-columns: 1fr; gap: .4rem; }}
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def sidebar_brand() -> None:
+    st.sidebar.markdown(
+        f"""
+        <div class="fv-brand">
+            <div class="fv-brand-mark">{icon('aperture', 34)}
+                <div class="fv-brand-name">FoundryVision <span>AI</span></div>
+            </div>
+            <div class="fv-brand-sub">Casting inspection<br>with deep learning</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def sidebar_footer() -> None:
+    st.sidebar.markdown(
+        '<div class="fv-side-foot">PHASE 01 &nbsp;·&nbsp; APPLICATION FOUNDATION<br>Offline-ready inspection workspace</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def hero() -> None:
+    background = image_data_uri("hero-background.png")
+    st.markdown(
+        f"""
+        <section class="fv-hero" style="background-image:linear-gradient(90deg, rgba(5,7,8,.98) 0%, rgba(5,7,8,.86) 35%, rgba(5,7,8,.18) 72%), url('{background}')">
+            <div class="fv-hero-copy">
+                <div class="fv-eyebrow">Industrial vision intelligence</div>
+                <h1>Precision in every casting.</h1>
+                <p>A focused deep-learning workspace for classifying casting defects, comparing model behavior, and turning experimental results into inspection decisions.</p>
+            </div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def page_header(title: str, description: str, eyebrow: str) -> None:
+    st.markdown(
+        f"""
+        <section class="fv-page-head">
+            <div>
+                <div class="fv-eyebrow">{escape(eyebrow)}</div>
+                <h1>{escape(title)}</h1>
+                <p>{escape(description)}</p>
+            </div>
+        </section>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def section_title(title: str, description: str) -> None:
+    st.markdown(
+        f'<div class="fv-section-title"><h2>{escape(title)}</h2><p>{escape(description)}</p></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def empty_state(title: str, message: str, icon_name: str = "image") -> None:
+    st.markdown(
+        f"""
+        <div class="fv-empty">
+            <div class="fv-empty-icon">{icon(icon_name, 42)}</div>
+            <strong>{escape(title)}</strong>
+            <p>{escape(message)}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def artifact_status(ready: bool, text: str) -> None:
+    state = "ready" if ready else ""
+    st.markdown(
+        f'<div class="fv-status {state}"><span class="fv-status-dot"></span>{escape(text)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def panel_open(label: str) -> None:
+    st.markdown(f'<div class="fv-panel"><div class="fv-panel-label">{escape(label)}</div>', unsafe_allow_html=True)
+
+
+def panel_close() -> None:
+    st.markdown("</div>", unsafe_allow_html=True)
