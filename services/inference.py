@@ -224,7 +224,7 @@ def _load_keras_model(
         import tensorflow as tf
     except ImportError as exc:
         raise InferenceUnavailable(
-            "TensorFlow is not installed. Install requirements-model.txt before loading Keras artifacts."
+            "TensorFlow is not installed. Install the pinned packages in requirements.txt before loading Keras artifacts."
         ) from exc
 
     load_error: Exception | None = None

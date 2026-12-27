@@ -1,4 +1,0 @@
--r requirements.txt
-
-# Matches the TensorFlow version recorded by the completed training export.
-tensorflow==2.22.0

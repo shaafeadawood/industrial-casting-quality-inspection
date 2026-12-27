@@ -25,14 +25,18 @@ failures or demonstration values that could be mistaken for evidence.
 
 ## Start the application
 
-Python 3.13 is recommended for the verified TensorFlow 2.22 environment.
+Python 3.13 is the verified runtime for the pinned TensorFlow 2.22 environment.
+Run commands from the repository root so local and Community Cloud paths resolve
+identically.
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-model.txt
-streamlit run app.py
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py --server.headless true
 ```
+
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1`.
 
 Open `http://localhost:8501` if Streamlit does not open a browser automatically.
 
@@ -104,10 +108,31 @@ example as a research result.
 
 ## Validation
 
-```powershell
+```bash
 python -m unittest discover -s tests -v
 python -m compileall app.py components services tests
 ```
+
+## Streamlit Community Cloud deployment
+
+The repository is self-contained and does not require secrets, external model
+downloads or system packages. Community Cloud clones Git LFS objects and serves
+the committed `static/` directory through the checked-in Streamlit configuration.
+
+Use these deployment settings:
+
+```text
+Repository: shaafeadawood/industrial-casting-quality-inspection
+Branch: main
+Entrypoint: app.py
+Python: 3.13
+Secrets: none
+```
+
+Community Cloud runs the equivalent of `streamlit run app.py` from the repository
+root. The single root `requirements.txt` contains the complete, exact Python
+dependency set, including TensorFlow for CPU inference. No `packages.txt` is
+needed.
 
 ## Project structure
 
@@ -121,6 +146,7 @@ artifacts/                Export destination for evaluation evidence
 models/                   Export destination for trained Keras models
 notebooks/                Completed Colab research notebook
 tests/                    Fast foundation checks
+static/media/             Optimized hero and carousel media served by Streamlit
 ```
 
 ## Git and data hygiene
