@@ -6,6 +6,7 @@ import unittest
 
 from PIL import Image
 
+from components.ui import media_data_uri
 from services.artifacts import load_confusion_matrices, load_model_metrics
 from services.inference import ARCHITECTURES, _as_probabilities, load_registry, prepare_preview
 
@@ -47,6 +48,22 @@ class InferenceFoundationTests(unittest.TestCase):
         self.assertTrue(matrices.ready, matrices.error)
         self.assertEqual(len(metrics.data), 4)
         self.assertEqual(matrices.data["EfficientNetB0"]["matrix"], [[453, 0], [0, 262]])
+
+    def test_deployment_media_is_embeddable(self) -> None:
+        media = {
+            "molten-iron-hero.webp": "data:image/webp;base64,",
+            "foundryvision-hero.mp4": "data:video/mp4;base64,",
+            "automotive-line.webp": "data:image/webp;base64,",
+            "brake-rotor.webp": "data:image/webp;base64,",
+            "machine-vision.webp": "data:image/webp;base64,",
+            "pump-impeller.webp": "data:image/webp;base64,",
+            "casting-housing.webp": "data:image/webp;base64,",
+            "optical-inspection.webp": "data:image/webp;base64,",
+            "automotive-assembly.webp": "data:image/webp;base64,",
+        }
+        for filename, prefix in media.items():
+            with self.subTest(filename=filename):
+                self.assertTrue(media_data_uri(filename).startswith(prefix))
 
 
 if __name__ == "__main__":

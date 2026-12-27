@@ -12,6 +12,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
+MEDIA = ROOT / "static" / "media"
 
 
 @lru_cache(maxsize=12)
@@ -28,6 +29,26 @@ def image_data_uri(filename: str) -> str:
         ".svg": "image/svg+xml",
     }
     mime = mime_types.get(path.suffix.lower(), "application/octet-stream")
+    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{encoded}"
+
+
+@lru_cache(maxsize=20)
+def media_data_uri(filename: str) -> str:
+    """Embed trusted repository media without relying on a deployment URL prefix."""
+    path = MEDIA / filename
+    if not path.is_file() or path.parent != MEDIA:
+        return ""
+    mime_types = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".mp4": "video/mp4",
+    }
+    mime = mime_types.get(path.suffix.lower())
+    if mime is None:
+        return ""
     encoded = base64.b64encode(path.read_bytes()).decode("ascii")
     return f"data:{mime};base64,{encoded}"
 
@@ -57,9 +78,11 @@ def icon(name: str, size: int = 20) -> str:
 
 def inject_styles() -> None:
     """Apply the complete FoundryVision visual system."""
-    metal = image_data_uri("metal-background.webp")
     texture = image_data_uri("metal-texture.webp")
     inspection = image_data_uri("inspection-illustration.svg")
+    live_hero = media_data_uri("machine-vision.webp")
+    analytics_hero = media_data_uri("brake-rotor.webp")
+    methodology_hero = media_data_uri("casting-housing.webp")
     st.markdown(
         f"""
         <style>
@@ -233,7 +256,7 @@ def inject_styles() -> None:
             position: absolute;
             inset: 0;
             z-index: -1;
-            background: linear-gradient(90deg, rgba(5,7,8,.97) 0%, rgba(5,7,8,.84) 38%, rgba(5,7,8,.28) 70%, rgba(5,7,8,.38) 100%);
+            background: linear-gradient(90deg, rgba(5,7,8,.98) 0%, rgba(5,7,8,.84) 38%, rgba(5,7,8,.20) 70%, rgba(5,7,8,.26) 100%);
         }}
         .fv-hero-media {{
             position: absolute;
@@ -243,7 +266,7 @@ def inject_styles() -> None:
             height: 100%;
             object-fit: cover;
             object-position: center 52%;
-            filter: saturate(.78) contrast(1.08) brightness(.78);
+            filter: saturate(.96) contrast(1.07) brightness(.78);
         }}
         .fv-hero:after {{
             content: "";
@@ -276,21 +299,23 @@ def inject_styles() -> None:
         .fv-page-head {{
             position: relative;
             overflow: hidden;
-            min-height: 158px;
+            min-height: 228px;
             display: flex;
-            align-items: flex-end;
-            padding: 1.55rem 2rem;
+            align-items: center;
+            padding: clamp(1.75rem, 3.4vw, 3rem);
             margin-bottom: 1.25rem;
             border: 1px solid var(--fv-line);
             border-radius: 8px;
-            background-image: linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.78) 47%, rgba(7,9,10,.12) 100%), url('{metal}');
+            background-image: linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.78) 50%, rgba(7,9,10,.18) 100%), url('{live_hero}');
             background-size: cover;
-            background-position: center right;
+            background-position: center, 62% center;
             box-shadow: inset 0 1px rgba(255,255,255,.04), 0 18px 40px rgba(0,0,0,.22);
         }}
-        .fv-page-head.compact {{ min-height: 132px; padding: 1.25rem 1.7rem; }}
-        .fv-page-head.analytics {{ background-image:linear-gradient(90deg, rgba(7,9,10,.98), rgba(7,9,10,.72)), url('{texture}'); background-size:auto, 680px; }}
-        .fv-page-head.methodology {{ background-image:linear-gradient(90deg, rgba(7,9,10,.99) 0%, rgba(7,9,10,.88) 48%, rgba(7,9,10,.28) 100%), url('{inspection}'); background-size:auto, min(640px, 58%); background-repeat:no-repeat; background-position:center, 96% center; }}
+        .fv-page-head:after {{ content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 75px rgba(0,0,0,.48); background:linear-gradient(112deg, transparent 58%, rgba(226,163,99,.08) 67%, transparent 75%); }}
+        .fv-page-head > div {{ position:relative; z-index:1; max-width:760px; }}
+        .fv-page-head.compact {{ min-height: 210px; }}
+        .fv-page-head.analytics {{ background-image:linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.79) 49%, rgba(7,9,10,.22) 100%), url('{analytics_hero}'); background-position:center, 64% 56%; }}
+        .fv-page-head.methodology {{ background-image:linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.79) 49%, rgba(7,9,10,.20) 100%), url('{methodology_hero}'); background-position:center, 64% 52%; }}
         .fv-page-head h1 {{ font-size: clamp(2.25rem, 3.8vw, 3.8rem) !important; line-height: 1 !important; margin: 0 0 .55rem !important; }}
         .fv-page-head p {{ color: #b4b8b5; font-size: 1rem; line-height:1.55; margin: 0; max-width: 720px; }}
         .fv-page-head .fv-eyebrow {{ margin-bottom:.65rem; }}
@@ -482,7 +507,7 @@ def inject_styles() -> None:
             [data-testid="stMainBlockContainer"] {{ padding: 1.4rem 1.2rem 3rem; }}
             [data-testid="stSidebar"] {{ box-shadow:18px 0 55px rgba(0,0,0,.7); }}
             .fv-hero {{ min-height: 350px; background-position: 64% center; }}
-            .fv-hero-media {{ object-position: 57% center; }}
+            .fv-hero-media {{ object-position: 64% center; }}
             .fv-hero-copy {{ width: 100%; padding: 2.2rem; background: linear-gradient(90deg, rgba(5,7,8,.93), rgba(5,7,8,.50), transparent); }}
             .fv-spec-row {{ grid-template-columns: 1fr 1fr; }}
             .fv-spec {{ border-right: 1px solid var(--fv-line); border-bottom: 0; }}
@@ -497,9 +522,9 @@ def inject_styles() -> None:
             .fv-hero {{ min-height:330px; }}
             .fv-hero h1 {{ font-size: 2.55rem !important; }}
             .fv-hero-copy {{ padding:1.5rem; background:linear-gradient(90deg, rgba(5,7,8,.97), rgba(5,7,8,.72) 58%, rgba(5,7,8,.18)); }}
-            .fv-page-head, .fv-page-head.compact {{ min-height: 128px; padding: 1.05rem; background-position:72% center; }}
+            .fv-page-head, .fv-page-head.compact {{ min-height: 190px; padding: 1.2rem; background-position:center, 68% center; }}
             .fv-page-head h1 {{ font-size:2.15rem !important; }}
-            .fv-page-head p {{ font-size:.94rem; max-width:88%; }}
+            .fv-page-head p {{ font-size:.94rem; max-width:92%; }}
             .fv-spec-row {{ grid-template-columns:1fr; }}
             .fv-spec {{ border-right:0; border-bottom:1px solid var(--fv-line); padding:1rem .9rem; }}
             .fv-flow {{ grid-template-columns: 1fr; }}
@@ -555,13 +580,20 @@ def sidebar_footer() -> None:
 
 
 def hero() -> None:
+    poster = media_data_uri("molten-iron-hero.webp")
+    video = media_data_uri("foundryvision-hero.mp4")
+    video_markup = (
+        f'''<video class="fv-hero-media" autoplay muted loop playsinline preload="metadata"
+                   poster="{poster}" aria-hidden="true">
+                <source src="{video}" type="video/mp4">
+            </video>'''
+        if video
+        else ""
+    )
     st.markdown(
-        """
-        <section class="fv-hero" style="background-image:url('/app/static/media/foundryvision-hero-poster.webp')">
-            <video class="fv-hero-media" autoplay muted loop playsinline preload="metadata"
-                   poster="/app/static/media/foundryvision-hero-poster.webp" aria-hidden="true">
-                <source src="/app/static/media/foundryvision-hero.mp4" type="video/mp4">
-            </video>
+        f"""
+        <section class="fv-hero" style="background-image:url('{poster}')">
+            {video_markup}
             <div class="fv-hero-copy">
                 <div class="fv-eyebrow">Industrial vision intelligence</div>
                 <h1>Precision in every casting.</h1>
@@ -590,7 +622,7 @@ def media_carousel() -> None:
     )
     figures = "".join(
         f'''<figure class="slide slide-{index}">
-                <img src="/app/static/media/{filename}" alt="{escape(title)}" {'fetchpriority="high"' if index == 0 else 'loading="lazy"'} decoding="async">
+                <img src="{media_data_uri(filename)}" alt="{escape(title)}" {'fetchpriority="high"' if index == 0 else 'loading="lazy"'} decoding="async">
                 <figcaption><span>{escape(kicker)}</span><strong>{escape(title)}</strong></figcaption>
             </figure>'''
         for index, (filename, kicker, title) in enumerate(slides)
