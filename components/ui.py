@@ -195,13 +195,13 @@ def inject_styles() -> None:
             height: clamp(560px, 66vh, 760px);
             position: relative;
             overflow: hidden;
-            border: 1px solid var(--fv-line);
+            border: 0;
             border-radius: 8px;
             background-position: center;
             background-size: cover;
             display: flex;
             align-items: center;
-            box-shadow: 0 28px 70px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.045);
+            box-shadow: 0 28px 70px rgba(0,0,0,.34);
             isolation: isolate;
         }}
         .fv-hero:before {{
@@ -230,7 +230,7 @@ def inject_styles() -> None:
             inset: 0;
             pointer-events: none;
             box-shadow: inset 0 0 90px rgba(0,0,0,.52);
-            background: linear-gradient(115deg, transparent 55%, rgba(231,173,110,.07) 66%, transparent 73%);
+            background: transparent;
         }}
         .fv-hero-copy {{
             position: relative;
@@ -283,6 +283,23 @@ def inject_styles() -> None:
         .fv-section-title {{ margin: 2rem 0 .9rem; }}
         .fv-section-title h2 {{ font-size: clamp(1.7rem, 2.5vw, 2.5rem) !important; margin: 0 0 .55rem !important; }}
         .fv-section-title p {{ max-width: 720px; color: var(--fv-muted); margin: 0; }}
+
+        .fv-footer {{
+            display:grid;
+            grid-template-columns:minmax(250px,1fr) minmax(300px,1.35fr) auto;
+            align-items:center;
+            gap:2rem;
+            margin-top:3.5rem;
+            padding:2rem 0 1rem;
+            border-top:1px solid rgba(228,224,214,.13);
+            color:#7f8582;
+        }}
+        .fv-footer-brand {{ display:flex; align-items:center; gap:.75rem; }}
+        .fv-footer-brand img {{ width:34px; height:34px; }}
+        .fv-footer-brand strong {{ display:block; color:#e9e6df; font-size:.95rem; letter-spacing:-.02em; }}
+        .fv-footer-brand span {{ display:block; margin-top:.12rem; font-size:.65rem; letter-spacing:.14em; text-transform:uppercase; }}
+        .fv-footer p {{ margin:0; max-width:520px; color:#8e9390; font-size:.82rem; line-height:1.6; }}
+        .fv-footer small {{ color:#676c69; font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }}
 
         .fv-panel {{
             background: linear-gradient(145deg, rgba(20,24,26,.96), rgba(12,15,16,.98));
@@ -606,6 +623,8 @@ def inject_styles() -> None:
             .fv-evaluation-flow > div {{ border-left:0; border-top:1px solid var(--fv-line); padding:.85rem 0; }}
             .fv-fold-chart {{ padding:1rem .8rem; }}
             [data-testid="stPlotlyChart"] {{ margin-left:-.35rem; margin-right:-.35rem; }}
+            .fv-footer {{ grid-template-columns:1fr; gap:1rem; margin-top:2.5rem; padding-top:1.5rem; }}
+            .fv-footer small {{ white-space:normal; }}
         }}
 
         @media (prefers-reduced-motion: reduce) {{
@@ -630,6 +649,24 @@ def topbar_brand() -> None:
                 <small>Industrial casting intelligence</small>
             </div>
         </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def footer() -> None:
+    """Render a restrained application footer that closes every page."""
+    mark = image_data_uri("foundryvision-mark.svg")
+    st.markdown(
+        f"""
+        <footer class="fv-footer">
+            <div class="fv-footer-brand">
+                <img src="{mark}" width="34" height="34" alt="">
+                <div><strong>FoundryVision AI</strong><span>Industrial inspection intelligence</span></div>
+            </div>
+            <p>Offline-ready casting defect classification supported by measured evaluation evidence and a controlled deep-learning workflow.</p>
+            <small>Precision in every casting</small>
+        </footer>
         """,
         unsafe_allow_html=True,
     )

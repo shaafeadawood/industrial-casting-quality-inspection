@@ -13,6 +13,7 @@ from PIL import Image, UnidentifiedImageError
 from components.ui import (
     artifact_status,
     empty_state,
+    footer,
     hero,
     icon,
     inject_styles,
@@ -484,6 +485,7 @@ def main() -> None:
         "Methodology": render_methodology,
     }
     renderers[st.session_state.page]()
+    footer()
 
 
 if __name__ == "__main__":
