@@ -18,8 +18,7 @@ from components.ui import (
     media_carousel,
     page_header,
     section_title,
-    sidebar_brand,
-    sidebar_footer,
+    topbar_brand,
 )
 from services.artifacts import (
     load_confusion_matrices,
@@ -40,7 +39,7 @@ st.set_page_config(
     page_title="FoundryVision AI",
     page_icon="assets/favicon.png",
     layout="wide",
-    initial_sidebar_state="auto",
+    initial_sidebar_state="collapsed",
 )
 inject_styles()
 
@@ -69,17 +68,13 @@ def plot_layout(fig: go.Figure, *, height: int = 410) -> go.Figure:
 
 def render_overview() -> None:
     hero()
-    cta, note = st.columns([1, 2.6], vertical_alignment="center")
-    with cta:
-        st.button(
-            "Start live inspection",
-            type="primary",
-            width="stretch",
-            on_click=switch_page,
-            args=("Live Inspection",),
-        )
-    with note:
-        st.caption("Verified model inference and measured evaluation evidence, available entirely offline.")
+    st.button(
+        "Start live inspection",
+        type="primary",
+        width="content",
+        on_click=switch_page,
+        args=("Live Inspection",),
+    )
 
     st.markdown(
         """
@@ -136,25 +131,22 @@ def render_live_inspection() -> None:
         except (UnidentifiedImageError, OSError):
             st.error("This file could not be decoded as a supported image.")
 
-    inspect_col, info_col = st.columns([1, 2.25], gap="large", vertical_alignment="center")
-    with inspect_col:
-        inspect = st.button(
-            "Inspect casting",
-            type="primary",
-            width="stretch",
-            disabled=image is None,
+    inspect = st.button(
+        "Inspect casting",
+        type="primary",
+        width="content",
+        disabled=image is None,
+    )
+    if spec.path is None:
+        runtime_note = "Connect this architecture in models/model_manifest.json to enable inference."
+    elif not spec.artifact_ready:
+        runtime_note = "Manifest connected; awaiting the configured model or weights artifact."
+    else:
+        runtime_note = (
+            f"Ready to run {selected_name} locally at threshold {spec.threshold:.2f}. "
+            "No image data leaves this application."
         )
-    with info_col:
-        if spec.path is None:
-            runtime_note = "Connect this architecture in models/model_manifest.json to enable inference."
-        elif not spec.artifact_ready:
-            runtime_note = "Manifest connected; awaiting the configured model or weights artifact."
-        else:
-            runtime_note = (
-                f"Ready to run {selected_name} locally at threshold {spec.threshold:.2f}. "
-                "No image data leaves this application."
-            )
-        st.markdown(f'<div class="fv-runtime-note">{escape(runtime_note)}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="fv-runtime-note">{escape(runtime_note)}</div>', unsafe_allow_html=True)
 
     st.markdown("<div class='fv-output-title'><span>Inspection output</span><small>Real model inference only</small></div>", unsafe_allow_html=True)
     if inspect and image is not None:
@@ -385,9 +377,18 @@ def main() -> None:
     requested_page = st.query_params.get("page")
     initial_page = requested_page if requested_page in PAGES else "Live Inspection"
     st.session_state.setdefault("page", initial_page)
-    sidebar_brand()
-    st.sidebar.radio("Application navigation", PAGES, key="page")
-    sidebar_footer()
+    brand, navigation = st.columns([1, 2.35], vertical_alignment="center")
+    with brand:
+        topbar_brand()
+    with navigation:
+        st.segmented_control(
+            "Application navigation",
+            PAGES,
+            key="page",
+            selection_mode="single",
+            label_visibility="collapsed",
+            width="stretch",
+        )
 
     renderers = {
         "Overview": render_overview,

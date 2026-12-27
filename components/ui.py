@@ -80,9 +80,6 @@ def inject_styles() -> None:
     """Apply the complete FoundryVision visual system."""
     texture = image_data_uri("metal-texture.webp")
     inspection = image_data_uri("inspection-illustration.svg")
-    live_hero = media_data_uri("machine-vision.webp")
-    analytics_hero = media_data_uri("brake-rotor.webp")
-    methodology_hero = media_data_uri("casting-housing.webp")
     st.markdown(
         f"""
         <style>
@@ -119,98 +116,53 @@ def inject_styles() -> None:
         }}
 
         [data-testid="stMainBlockContainer"] {{
-            max-width: 1520px;
-            padding: 1.35rem clamp(1.25rem, 2.6vw, 3rem) 3.5rem;
+            max-width: 1580px;
+            padding: .7rem clamp(1.25rem, 2.6vw, 3rem) 3.5rem;
             animation: fv-page-in .32s cubic-bezier(.2,.7,.2,1) both;
         }}
 
-        [data-testid="stSidebar"] {{
-            background: linear-gradient(180deg, #0d0f10 0%, #090b0c 100%);
-            border-right: 1px solid var(--fv-line);
-            min-width: 244px;
-            max-width: 244px;
-            transition: transform .24s ease, width .24s ease, min-width .24s ease;
-        }}
+        [data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"] {{ display:none !important; }}
+        [data-testid="stMain"] {{ width:100%; }}
 
-        [data-testid="stAppViewContainer"]:has(button[aria-label="Expand sidebar"]) [data-testid="stSidebar"] {{
-            width: 0 !important;
-            min-width: 0 !important;
-            max-width: 0 !important;
-            flex-basis: 0 !important;
-            border-right: 0;
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) {{
+            position:sticky;
+            top:.55rem;
+            z-index:50;
+            display:grid !important;
+            grid-template-columns:minmax(245px,.8fr) minmax(680px,2.35fr);
+            align-items:center;
+            gap:1.25rem;
+            min-height:4.5rem;
+            margin:0 0 1.1rem;
+            padding:.65rem .8rem;
+            border:1px solid var(--fv-line);
+            border-radius:8px;
+            background:linear-gradient(105deg, rgba(16,19,20,.97), rgba(9,11,12,.95));
+            box-shadow:0 18px 45px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.04);
+            backdrop-filter:blur(16px);
         }}
-        [data-testid="stAppViewContainer"]:has(button[aria-label="Expand sidebar"]) [data-testid="stMain"] {{ width: 100%; }}
-
-        [data-testid="stSidebarContent"] {{ padding: 1.15rem .85rem 1.5rem; }}
-
-        .fv-brand {{
-            padding: .3rem .3rem 1.25rem;
-            border-bottom: 1px solid var(--fv-line);
-            margin-bottom: .85rem;
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) > [data-testid="stColumn"] {{ width:auto !important; flex:initial !important; min-width:0; }}
+        .fv-top-brand {{ display:flex; align-items:center; gap:.72rem; min-height:2.7rem; }}
+        .fv-top-brand img {{ width:38px; height:38px; flex:0 0 auto; filter:drop-shadow(0 5px 10px rgba(0,0,0,.5)); }}
+        .fv-top-brand strong {{ display:block; color:var(--fv-text); font-size:1.06rem; font-weight:680; letter-spacing:-.03em; white-space:nowrap; }}
+        .fv-top-brand strong span {{ color:var(--fv-bronze-soft); }}
+        .fv-top-brand small {{ display:block; margin-top:.14rem; color:#767b79; font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; }}
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [data-testid="stWidgetLabel"] {{ display:none; }}
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [role="radiogroup"],
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [data-baseweb="button-group"] {{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; gap:.32rem; }}
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button {{
+            min-height:2.65rem;
+            padding:.5rem .9rem;
+            border-radius:4px !important;
+            border:1px solid transparent !important;
+            background:transparent !important;
+            color:#aeb2af !important;
+            font-weight:580 !important;
+            box-shadow:none !important;
+            transition:color .18s ease, background .18s ease, border-color .18s ease !important;
         }}
-
-        .fv-brand-mark {{
-            color: var(--fv-bronze-soft);
-            display: flex;
-            align-items: center;
-            gap: .75rem;
-            margin-bottom: .7rem;
-        }}
-
-        .fv-brand-name {{
-            color: var(--fv-text);
-            font-size: 1.08rem;
-            font-weight: 650;
-            letter-spacing: -.03em;
-            white-space: nowrap;
-        }}
-        .fv-brand-mark img {{ display:block; flex:0 0 auto; filter:drop-shadow(0 5px 10px rgba(0,0,0,.45)); }}
-
-        .fv-brand-name span {{ color: var(--fv-bronze-soft); }}
-
-        .fv-brand-sub {{
-            color: #858988;
-            font-size: .69rem;
-            line-height: 1.65;
-            letter-spacing: .19em;
-            text-transform: uppercase;
-        }}
-
-        [data-testid="stSidebar"] [data-testid="stRadio"] > label {{ display: none; }}
-        [data-testid="stSidebar"] [role="radiogroup"] {{ gap: .42rem; }}
-        [data-testid="stSidebar"] [role="radiogroup"] label {{
-            min-height: 2.65rem;
-            padding: .58rem .7rem;
-            border: 1px solid transparent;
-            border-radius: var(--fv-radius);
-            color: #b5b8b6;
-            transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
-        }}
-        [data-testid="stSidebar"] [role="radiogroup"] label:hover {{
-            background: rgba(255,255,255,.035);
-            color: var(--fv-text);
-            transform: translateX(2px);
-        }}
-        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{
-            background: linear-gradient(90deg, rgba(166, 91, 30, .38), rgba(108, 66, 34, .12));
-            border-color: rgba(200, 121, 50, .34);
-            color: #fff;
-        }}
-        [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {{ font-size: .92rem; }}
-        [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {{ display: none; }}
-        [data-testid="stSidebar"] div[data-testid="stRadio"] input {{ display: none; }}
-        [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child {{ display:none; }}
-        [data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child {{ display:none; }}
-
-        .fv-side-foot {{
-            margin-top: 1.2rem;
-            padding: 1rem .4rem 0;
-            border-top: 1px solid var(--fv-line);
-            color: #696d6c;
-            font-size: .75rem;
-            line-height: 1.6;
-            letter-spacing: .05em;
-        }}
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button:hover {{ color:#fff !important; background:rgba(255,255,255,.045) !important; }}
+        [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button[aria-checked="true"] {{ color:#fff !important; border-color:rgba(200,121,50,.42) !important; background:linear-gradient(180deg, rgba(171,94,34,.34), rgba(109,62,28,.18)) !important; }}
 
         h1, h2, h3 {{
             color: var(--fv-text) !important;
@@ -239,7 +191,7 @@ def inject_styles() -> None:
         }}
 
         .fv-hero {{
-            min-height: 350px;
+            min-height: 440px;
             position: relative;
             overflow: hidden;
             border: 1px solid var(--fv-line);
@@ -267,7 +219,9 @@ def inject_styles() -> None:
             object-fit: cover;
             object-position: center 52%;
             filter: saturate(.96) contrast(1.07) brightness(.78);
+            transition:transform 1.1s cubic-bezier(.2,.7,.2,1), filter .6s ease;
         }}
+        .fv-hero:hover .fv-hero-media {{ transform:scale(1.025); filter:saturate(1.04) contrast(1.08) brightness(.82); }}
         .fv-hero:after {{
             content: "";
             position: absolute;
@@ -299,23 +253,25 @@ def inject_styles() -> None:
         .fv-page-head {{
             position: relative;
             overflow: hidden;
-            min-height: 228px;
+            min-height: 330px;
             display: flex;
             align-items: center;
             padding: clamp(1.75rem, 3.4vw, 3rem);
             margin-bottom: 1.25rem;
             border: 1px solid var(--fv-line);
             border-radius: 8px;
-            background-image: linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.78) 50%, rgba(7,9,10,.18) 100%), url('{live_hero}');
-            background-size: cover;
-            background-position: center, 62% center;
+            background:#0d1011;
             box-shadow: inset 0 1px rgba(255,255,255,.04), 0 18px 40px rgba(0,0,0,.22);
+            isolation:isolate;
         }}
-        .fv-page-head:after {{ content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 75px rgba(0,0,0,.48); background:linear-gradient(112deg, transparent 58%, rgba(226,163,99,.08) 67%, transparent 75%); }}
+        .fv-page-head:before {{ content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.80) 48%, rgba(7,9,10,.18) 100%); }}
+        .fv-page-head:after {{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; box-shadow:inset 0 0 85px rgba(0,0,0,.5); background:linear-gradient(112deg, transparent 58%, rgba(226,163,99,.08) 67%, transparent 75%); }}
+        .fv-page-head-media {{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:62% center; filter:saturate(.82) contrast(1.08) brightness(.82); transition:transform 1.15s cubic-bezier(.2,.7,.2,1), filter .6s ease; }}
+        .fv-page-head.analytics .fv-page-head-media {{ object-position:64% 56%; }}
+        .fv-page-head.methodology .fv-page-head-media {{ object-position:64% 52%; }}
+        .fv-page-head:hover .fv-page-head-media {{ transform:scale(1.045); filter:saturate(.96) contrast(1.1) brightness(.87); }}
         .fv-page-head > div {{ position:relative; z-index:1; max-width:760px; }}
-        .fv-page-head.compact {{ min-height: 210px; }}
-        .fv-page-head.analytics {{ background-image:linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.79) 49%, rgba(7,9,10,.22) 100%), url('{analytics_hero}'); background-position:center, 64% 56%; }}
-        .fv-page-head.methodology {{ background-image:linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.79) 49%, rgba(7,9,10,.20) 100%), url('{methodology_hero}'); background-position:center, 64% 52%; }}
+        .fv-page-head.compact {{ min-height: 310px; }}
         .fv-page-head h1 {{ font-size: clamp(2.25rem, 3.8vw, 3.8rem) !important; line-height: 1 !important; margin: 0 0 .55rem !important; }}
         .fv-page-head p {{ color: #b4b8b5; font-size: 1rem; line-height:1.55; margin: 0; max-width: 720px; }}
         .fv-page-head .fv-eyebrow {{ margin-bottom:.65rem; }}
@@ -439,17 +395,18 @@ def inject_styles() -> None:
         .fv-method-grid span {{ color:#929795; line-height:1.6; font-size:.9rem; }}
 
         .stButton > button, .stDownloadButton > button {{
-            min-height: 2.9rem;
+            min-height: 2.75rem;
             border-radius: 4px;
             border: 1px solid rgba(213, 137, 68, .75);
-            background: linear-gradient(180deg, #cf813b, #9f5420);
+            background: linear-gradient(180deg, #bd6f2c, #8f4719);
             color: white;
             font-weight: 620;
-            padding: .6rem 1.25rem;
+            padding: .55rem 1.15rem;
             transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
             position: relative;
             overflow: hidden;
         }}
+        div[data-testid="stButton"]:has(button[kind="primary"]) {{ width:fit-content; margin:.7rem 0 .25rem; }}
         .stButton > button:hover, .stDownloadButton > button:hover {{
             border-color: #eca65e;
             color: white;
@@ -504,9 +461,12 @@ def inject_styles() -> None:
         @keyframes fv-scan {{ 0%,100% {{ background-position:-60% 0; }} 50% {{ background-position:140% 0; }} }}
 
         @media (max-width: 900px) {{
-            [data-testid="stMainBlockContainer"] {{ padding: 1.4rem 1.2rem 3rem; }}
-            [data-testid="stSidebar"] {{ box-shadow:18px 0 55px rgba(0,0,0,.7); }}
-            .fv-hero {{ min-height: 350px; background-position: 64% center; }}
+            [data-testid="stMainBlockContainer"] {{ padding: .7rem 1.2rem 3rem; }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) {{ grid-template-columns:1fr; gap:.45rem; position:relative; top:0; padding:.7rem; }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [role="radiogroup"], [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [data-baseweb="button-group"] {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button {{ padding:.45rem .65rem; }}
+            .fv-top-brand small {{ display:none; }}
+            .fv-hero {{ min-height: 410px; background-position: 64% center; }}
             .fv-hero-media {{ object-position: 64% center; }}
             .fv-hero-copy {{ width: 100%; padding: 2.2rem; background: linear-gradient(90deg, rgba(5,7,8,.93), rgba(5,7,8,.50), transparent); }}
             .fv-spec-row {{ grid-template-columns: 1fr 1fr; }}
@@ -518,11 +478,16 @@ def inject_styles() -> None:
         }}
 
         @media (max-width: 600px) {{
-            [data-testid="stMainBlockContainer"] {{ padding:1rem .9rem 2.5rem; }}
-            .fv-hero {{ min-height:330px; }}
+            [data-testid="stMainBlockContainer"] {{ padding:.55rem .8rem 2.5rem; }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) {{ margin-bottom:.8rem; }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button {{ min-height:2.35rem; padding:.38rem .52rem; font-size:.78rem !important; }}
+            .fv-top-brand img {{ width:32px; height:32px; }}
+            .fv-top-brand strong {{ font-size:.98rem; }}
+            .fv-hero {{ min-height:390px; }}
             .fv-hero h1 {{ font-size: 2.55rem !important; }}
             .fv-hero-copy {{ padding:1.5rem; background:linear-gradient(90deg, rgba(5,7,8,.97), rgba(5,7,8,.72) 58%, rgba(5,7,8,.18)); }}
-            .fv-page-head, .fv-page-head.compact {{ min-height: 190px; padding: 1.2rem; background-position:center, 68% center; }}
+            .fv-page-head, .fv-page-head.compact {{ min-height: 280px; padding: 1.35rem; }}
+            .fv-page-head-media {{ object-position:68% center; }}
             .fv-page-head h1 {{ font-size:2.15rem !important; }}
             .fv-page-head p {{ font-size:.94rem; max-width:92%; }}
             .fv-spec-row {{ grid-template-columns:1fr; }}
@@ -536,8 +501,6 @@ def inject_styles() -> None:
             .fv-output-title {{ margin-top:1rem; }}
             .fv-output-title small {{ display:none; }}
             .fv-runtime-note {{ display:none; }}
-            [data-testid="stHorizontalBlock"]:has(.fv-runtime-note) [data-testid="stColumn"]:last-child {{ display:none; }}
-            [data-testid="stHorizontalBlock"]:has(.fv-runtime-note) [data-testid="stColumn"]:first-child {{ width:100% !important; flex:1 1 100% !important; }}
             .fv-empty {{ min-height:120px; padding:1.15rem; }}
             .fv-empty.inspection {{ min-height:132px; background-size:auto, 105%; background-position:center, 145% center; }}
             .fv-method-note {{ align-items:flex-start; flex-direction:column; gap:.45rem; }}
@@ -550,6 +513,7 @@ def inject_styles() -> None:
         @media (prefers-reduced-motion: reduce) {{
             *, *:before, *:after {{ animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }}
             .fv-hero-media {{ display:none; }}
+            .fv-page-head-media {{ transform:none !important; }}
         }}
         </style>
         """,
@@ -557,24 +521,18 @@ def inject_styles() -> None:
     )
 
 
-def sidebar_brand() -> None:
+def topbar_brand() -> None:
     mark = image_data_uri("foundryvision-mark.svg")
-    st.sidebar.markdown(
+    st.markdown(
         f"""
-        <div class="fv-brand">
-            <div class="fv-brand-mark"><img src="{mark}" width="38" height="38" alt="">
-                <div class="fv-brand-name">FoundryVision <span>AI</span></div>
+        <div class="fv-top-brand">
+            <img src="{mark}" width="38" height="38" alt="">
+            <div>
+                <strong>FoundryVision <span>AI</span></strong>
+                <small>Industrial casting intelligence</small>
             </div>
-            <div class="fv-brand-sub">Casting inspection<br>with deep learning</div>
         </div>
         """,
-        unsafe_allow_html=True,
-    )
-
-
-def sidebar_footer() -> None:
-    st.sidebar.markdown(
-        '<div class="fv-side-foot">FOUNDRYVISION AI<br>Verified offline inspection workspace</div>',
         unsafe_allow_html=True,
     )
 
@@ -606,7 +564,7 @@ def hero() -> None:
 
 
 def media_carousel() -> None:
-    """Render the local manufacturing sequence with lightweight controls."""
+    """Render an automatic, locally sourced manufacturing sequence."""
     slides = (
         ("automotive-line.webp", "Automotive manufacturing", "Body shell production"),
         ("brake-rotor.webp", "Precision braking", "Machined brake assembly"),
@@ -616,76 +574,99 @@ def media_carousel() -> None:
         ("optical-inspection.webp", "Optical verification", "In-line surface inspection"),
         ("automotive-assembly.webp", "Automotive assembly", "Robotic chassis integration"),
     )
-    states = "".join(
-        f'<input class="carousel-state" type="radio" name="fv-carousel" id="fv-slide-{index}" {"checked" if index == 0 else ""}>'
-        for index in range(len(slides))
-    )
     figures = "".join(
-        f'''<figure class="slide slide-{index}">
+        f'''<figure class="slide {'active' if index == 0 else ''}" data-index="{index}">
                 <img src="{media_data_uri(filename)}" alt="{escape(title)}" {'fetchpriority="high"' if index == 0 else 'loading="lazy"'} decoding="async">
                 <figcaption><span>{escape(kicker)}</span><strong>{escape(title)}</strong></figcaption>
             </figure>'''
         for index, (filename, kicker, title) in enumerate(slides)
     )
     dots = "".join(
-        f'<label class="dot" for="fv-slide-{index}" aria-label="Show slide {index + 1}"></label>'
+        f'<button type="button" class="dot {"active" if index == 0 else ""}" data-index="{index}" aria-label="Show slide {index + 1}"></button>'
         for index in range(len(slides))
     )
-    counters = "".join(
-        f'<div class="counter counter-{index}"><span>{index + 1:02}</span><i></i><span>07</span></div>'
-        for index in range(len(slides))
-    )
-    arrows = "".join(
-        f'''<div class="arrow-set arrow-{index}">
-                <label for="fv-slide-{(index - 1) % len(slides)}" aria-label="Previous image">&#8592;</label>
-                <label for="fv-slide-{(index + 1) % len(slides)}" aria-label="Next image">&#8594;</label>
-            </div>'''
-        for index in range(len(slides))
-    )
-    state_rules = "".join(
-        f'''#fv-slide-{index}:checked ~ .viewport .slide-{index}{{opacity:1;pointer-events:auto;z-index:1}}
-            #fv-slide-{index}:checked ~ .viewport .slide-{index} img{{transform:scale(1.065)}}
-            #fv-slide-{index}:checked ~ .controls .counter-{index},#fv-slide-{index}:checked ~ .controls .arrow-{index}{{display:flex}}
-            #fv-slide-{index}:checked ~ .controls .dot[for="fv-slide-{index}"]{{width:38px;background:#c87932}}'''
-        for index in range(len(slides))
-    )
-    st.html(
+    st.iframe(
         f"""
         <div class="carousel" tabindex="0" aria-roledescription="carousel" aria-label="Industrial inspection environments">
-            {states}
             <div class="viewport">{figures}</div>
             <div class="controls">
-                <div class="counter-wrap">{counters}</div>
+                <div class="counter" aria-live="polite"><span>01</span><i></i><span>07</span></div>
                 <div class="dots">{dots}</div>
-                <div class="arrows">{arrows}</div>
+                <div class="arrows">
+                    <button type="button" data-direction="previous" aria-label="Previous image">&#8592;</button>
+                    <button type="button" data-direction="next" aria-label="Next image">&#8594;</button>
+                </div>
             </div>
         </div>
         <style>
             *{{box-sizing:border-box}} html,body{{margin:0;background:transparent;color:#f1efe9;font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif}}
-            .carousel{{position:relative;overflow:hidden;border:1px solid rgba(228,224,214,.16);border-radius:8px;background:#0d1011;box-shadow:0 24px 64px rgba(0,0,0,.34);outline:none}}
-            .carousel-state{{position:absolute;opacity:0;pointer-events:none}}
-            .viewport{{position:relative;height:420px;overflow:hidden}}
-            .slide{{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none;transition:opacity .85s cubic-bezier(.2,.7,.2,1)}}
-            .slide img{{width:100%;height:100%;object-fit:cover;transform:scale(1.015);transition:transform 7s ease-out,filter .35s ease;filter:saturate(.82) contrast(1.05)}}
+            .carousel{{position:relative;overflow:hidden;border:1px solid rgba(228,224,214,.16);border-radius:8px;background:#0d1011;box-shadow:0 24px 64px rgba(0,0,0,.34);outline:none;transition:border-color .25s ease,box-shadow .25s ease}}
+            .viewport{{position:relative;height:460px;overflow:hidden}}
+            .slide{{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none;transition:opacity .8s cubic-bezier(.2,.7,.2,1)}}
+            .slide.active{{opacity:1;pointer-events:auto;z-index:1}}
+            .slide img{{width:100%;height:100%;object-fit:cover;transform:scale(1.01);filter:saturate(.84) contrast(1.06);transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .45s ease}}
+            .slide.active img{{animation:fv-ken-burns 5s linear both}}
             .slide:after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,7,8,.88) 100%),linear-gradient(90deg,rgba(5,7,8,.26),transparent 48%)}}
             figcaption{{position:absolute;z-index:2;left:clamp(1.2rem,3vw,2.4rem);bottom:clamp(1.2rem,3vw,2.2rem);display:grid;gap:.35rem}}
             figcaption span{{color:#dea05f;font-size:.72rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase}}
             figcaption strong{{font-size:clamp(1.55rem,3vw,2.5rem);font-weight:520;letter-spacing:-.035em}}
             .controls{{height:58px;display:grid;grid-template-columns:110px 1fr 110px;align-items:center;padding:0 1.1rem;border-top:1px solid rgba(228,224,214,.12);background:linear-gradient(90deg,#101315,#0c0f10)}}
-            .counter{{display:none;align-items:center;gap:.55rem;color:#747a77;font-size:.72rem;letter-spacing:.12em}}
-            .counter span:first-child{{color:#e4a263}} .counter i{{width:28px;height:1px;background:rgba(228,224,214,.22)}}
+            .counter{{display:flex;align-items:center;gap:.55rem;color:#747a77;font-size:.72rem;letter-spacing:.12em}}
+            .counter span:first-child{{color:#e4a263}}.counter i{{width:28px;height:1px;background:rgba(228,224,214,.22)}}
             .dots{{display:flex;justify-content:center;gap:.55rem}}
-            .dot{{display:block;width:22px;height:2px;padding:0;background:rgba(228,224,214,.22);cursor:pointer;transition:width .22s ease,background .22s ease}}
+            .dot{{display:block;width:22px;height:2px;padding:0;border:0;background:rgba(228,224,214,.22);cursor:pointer;transform-origin:center;transition:transform .22s ease,background .22s ease}}
+            .dot.active{{background:#c87932;transform:scaleX(1.7)}}
             .arrows{{display:flex;justify-content:flex-end;gap:.45rem}}
-            .arrow-set{{display:none;gap:.45rem}}
-            .arrows label{{display:grid;place-items:center;width:38px;height:34px;border:1px solid rgba(228,224,214,.18);border-radius:3px;background:rgba(255,255,255,.025);color:#ddd9d0;font-size:1rem;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}}
-            .arrows label:hover{{border-color:rgba(226,163,99,.62);background:rgba(200,121,50,.10);transform:translateY(-1px)}}
-            .carousel:hover{{border-color:rgba(226,163,99,.28)}}
-            {state_rules}
-            @media(max-width:600px){{.viewport{{height:300px}}.controls{{grid-template-columns:64px 1fr 88px;padding:0 .7rem}}.counter i{{display:none}}.dot{{width:12px}}.arrows label{{width:34px}}figcaption{{left:1rem;bottom:1rem}}{''.join(f'#fv-slide-{index}:checked ~ .controls .dot[for="fv-slide-{index}"]{{width:24px}}' for index in range(len(slides)))}}}
-            @media(prefers-reduced-motion:reduce){{.slide,.slide img,.dot,.arrows label{{transition:none!important}}.slide img{{transform:none!important}}}}
+            .arrows button{{display:grid;place-items:center;width:38px;height:34px;border:1px solid rgba(228,224,214,.18);border-radius:3px;background:rgba(255,255,255,.025);color:#ddd9d0;font-size:1rem;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}}
+            .arrows button:hover{{border-color:rgba(226,163,99,.62);background:rgba(200,121,50,.10);transform:translateY(-1px)}}
+            .carousel:hover{{border-color:rgba(226,163,99,.34);box-shadow:0 28px 72px rgba(0,0,0,.42)}}
+            .carousel:hover .slide.active img{{transform:scale(1.055);filter:saturate(.95) contrast(1.08)}}
+            @keyframes fv-ken-burns{{from{{transform:scale(1.01)}}to{{transform:scale(1.055)}}}}
+            @media(max-width:600px){{.viewport{{height:350px}}.controls{{grid-template-columns:64px 1fr 88px;padding:0 .7rem}}.counter i{{display:none}}.dot{{width:12px}}.arrows button{{width:34px}}figcaption{{left:1rem;bottom:1rem}}}}
+            @media(prefers-reduced-motion:reduce){{.slide,.slide img,.dot,.arrows button{{animation:none!important;transition:none!important}}.slide img{{transform:none!important}}}}
         </style>
-        """
+        <script>
+            (() => {{
+                const root = document.querySelector('.carousel');
+                const slides = [...root.querySelectorAll('.slide')];
+                const dots = [...root.querySelectorAll('.dot')];
+                const current = root.querySelector('.counter span:first-child');
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                let active = 0;
+                let timer = null;
+                const show = (next) => {{
+                    active = (next + slides.length) % slides.length;
+                    slides.forEach((slide, index) => slide.classList.toggle('active', index === active));
+                    dots.forEach((dot, index) => dot.classList.toggle('active', index === active));
+                    current.textContent = String(active + 1).padStart(2, '0');
+                }};
+                const stop = () => {{ window.clearInterval(timer); timer = null; }};
+                const start = () => {{
+                    stop();
+                    if (!reducedMotion) timer = window.setInterval(() => show(active + 1), 5000);
+                }};
+                dots.forEach((dot) => dot.addEventListener('click', () => {{ show(Number(dot.dataset.index)); start(); }}));
+                root.querySelector('[data-direction="previous"]').addEventListener('click', () => {{ show(active - 1); start(); }});
+                root.querySelector('[data-direction="next"]').addEventListener('click', () => {{ show(active + 1); start(); }});
+                root.addEventListener('mouseenter', stop);
+                root.addEventListener('mouseleave', start);
+                root.addEventListener('focusin', stop);
+                root.addEventListener('focusout', (event) => {{ if (!root.contains(event.relatedTarget)) start(); }});
+                root.addEventListener('keydown', (event) => {{
+                    if (event.key === 'ArrowLeft') {{ event.preventDefault(); show(active - 1); }}
+                    if (event.key === 'ArrowRight') {{ event.preventDefault(); show(active + 1); }}
+                }});
+                const resize = () => window.parent.postMessage({{isStreamlitMessage:true,type:'streamlit:setFrameHeight',height:document.documentElement.scrollHeight}}, '*');
+                window.addEventListener('resize', resize);
+                window.setTimeout(resize, 80);
+                start();
+            }})();
+        </script>
+        """,
+        width="stretch",
+        height="content",
+        tab_index=0,
+        alt="Automatic carousel of industrial manufacturing and inspection environments",
     )
 
 
@@ -698,9 +679,16 @@ def page_header(
     variant: str = "metal",
 ) -> None:
     classes = f"fv-page-head {'compact ' if compact else ''}{variant} fv-reveal"
+    visual = {
+        "metal": ("machine-vision.webp", "Industrial inspection camera over a production line"),
+        "analytics": ("brake-rotor.webp", "Precision-machined brake assembly"),
+        "methodology": ("casting-housing.webp", "Finished cast-metal industrial housings"),
+    }.get(variant, ("machine-vision.webp", "Industrial inspection system"))
+    image = media_data_uri(visual[0])
     st.markdown(
         f"""
         <section class="{classes}">
+            <img class="fv-page-head-media" src="{image}" alt="{escape(visual[1])}">
             <div>
                 <div class="fv-eyebrow">{escape(eyebrow)}</div>
                 <h1>{escape(title)}</h1>
