@@ -59,7 +59,6 @@ def inject_styles() -> None:
     """Apply the complete FoundryVision visual system."""
     metal = image_data_uri("metal-background.webp")
     texture = image_data_uri("metal-texture.webp")
-    foundry = image_data_uri("foundry-pour.webp")
     inspection = image_data_uri("inspection-illustration.svg")
     st.markdown(
         f"""
@@ -229,6 +228,23 @@ def inject_styles() -> None:
             box-shadow: 0 28px 70px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.045);
             isolation: isolate;
         }}
+        .fv-hero:before {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(90deg, rgba(5,7,8,.97) 0%, rgba(5,7,8,.84) 38%, rgba(5,7,8,.28) 70%, rgba(5,7,8,.38) 100%);
+        }}
+        .fv-hero-media {{
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 52%;
+            filter: saturate(.78) contrast(1.08) brightness(.78);
+        }}
         .fv-hero:after {{
             content: "";
             position: absolute;
@@ -397,25 +413,6 @@ def inject_styles() -> None:
         .fv-method-grid strong {{ display:block; color:#e1dfd8; margin-bottom:.35rem; }}
         .fv-method-grid span {{ color:#929795; line-height:1.6; font-size:.9rem; }}
 
-        .fv-foundry-scene {{
-            min-height: 430px;
-            display:flex;
-            align-items:center;
-            margin-top:2.2rem;
-            overflow:hidden;
-            border:1px solid var(--fv-line);
-            border-radius:8px;
-            background-image:linear-gradient(90deg, rgba(5,7,8,.96) 0%, rgba(5,7,8,.72) 43%, rgba(5,7,8,.08) 72%), url('{foundry}');
-            background-size:cover;
-            background-position:center;
-            box-shadow:0 24px 70px rgba(0,0,0,.38);
-            transition: border-color .25s ease, box-shadow .25s ease;
-        }}
-        .fv-foundry-scene:hover {{ border-color:rgba(226,163,99,.28); box-shadow:0 28px 80px rgba(0,0,0,.48); }}
-        .fv-foundry-copy {{ width:min(520px, 55%); padding:clamp(1.8rem, 4vw, 3.8rem); }}
-        .fv-foundry-copy h2 {{ font-size:clamp(2rem, 3.5vw, 3.45rem) !important; line-height:1.02; margin:0 0 .9rem !important; }}
-        .fv-foundry-copy p {{ color:#b0b3b0; font-size:1rem; margin:0; max-width:460px; }}
-
         .stButton > button, .stDownloadButton > button {{
             min-height: 2.9rem;
             border-radius: 4px;
@@ -485,6 +482,7 @@ def inject_styles() -> None:
             [data-testid="stMainBlockContainer"] {{ padding: 1.4rem 1.2rem 3rem; }}
             [data-testid="stSidebar"] {{ box-shadow:18px 0 55px rgba(0,0,0,.7); }}
             .fv-hero {{ min-height: 350px; background-position: 64% center; }}
+            .fv-hero-media {{ object-position: 57% center; }}
             .fv-hero-copy {{ width: 100%; padding: 2.2rem; background: linear-gradient(90deg, rgba(5,7,8,.93), rgba(5,7,8,.50), transparent); }}
             .fv-spec-row {{ grid-template-columns: 1fr 1fr; }}
             .fv-spec {{ border-right: 1px solid var(--fv-line); border-bottom: 0; }}
@@ -492,8 +490,6 @@ def inject_styles() -> None:
             .fv-flow {{ grid-template-columns: 1fr 1fr; gap: .8rem; }}
             .fv-result {{ grid-template-columns:1fr 1fr; }}
             .fv-result-main {{ grid-column:1 / -1; }}
-            .fv-foundry-scene {{ min-height:390px; background-position:62% center; }}
-            .fv-foundry-copy {{ width:72%; }}
         }}
 
         @media (max-width: 600px) {{
@@ -523,13 +519,12 @@ def inject_styles() -> None:
             .fv-method-grid {{ grid-template-columns:1fr; }}
             .fv-method-grid > div {{ padding:1rem 0; }}
             .fv-method-grid > div + div {{ border-left:0; border-top:1px solid var(--fv-line); padding-left:0; }}
-            .fv-foundry-scene {{ min-height:420px; align-items:flex-end; background-position:67% center; }}
-            .fv-foundry-copy {{ width:100%; padding:1.5rem; background:linear-gradient(0deg, rgba(5,7,8,.96), rgba(5,7,8,.32)); }}
             [data-testid="stPlotlyChart"] {{ margin-left:-.35rem; margin-right:-.35rem; }}
         }}
 
         @media (prefers-reduced-motion: reduce) {{
             *, *:before, *:after {{ animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }}
+            .fv-hero-media {{ display:none; }}
         }}
         </style>
         """,
@@ -560,10 +555,13 @@ def sidebar_footer() -> None:
 
 
 def hero() -> None:
-    background = image_data_uri("hero-background.webp")
     st.markdown(
-        f"""
-        <section class="fv-hero" style="background-image:linear-gradient(90deg, rgba(5,7,8,.98) 0%, rgba(5,7,8,.86) 35%, rgba(5,7,8,.18) 72%), url('{background}')">
+        """
+        <section class="fv-hero" style="background-image:url('/app/static/media/foundryvision-hero-poster.webp')">
+            <video class="fv-hero-media" autoplay muted loop playsinline preload="metadata"
+                   poster="/app/static/media/foundryvision-hero-poster.webp" aria-hidden="true">
+                <source src="/app/static/media/foundryvision-hero.mp4" type="video/mp4">
+            </video>
             <div class="fv-hero-copy">
                 <div class="fv-eyebrow">Industrial vision intelligence</div>
                 <h1>Precision in every casting.</h1>
@@ -575,19 +573,87 @@ def hero() -> None:
     )
 
 
-def foundry_scene() -> None:
-    """Render the supplied foundry photography as a cinematic scroll section."""
-    st.markdown(
-        """
-        <section class="fv-foundry-scene">
-            <div class="fv-foundry-copy">
-                <div class="fv-eyebrow">From pour to proof</div>
-                <h2>Quality begins before the casting cools.</h2>
-                <p>FoundryVision brings consistent visual evidence into the inspection workflow while keeping every inference local.</p>
+def media_carousel() -> None:
+    """Render the local manufacturing sequence with lightweight controls."""
+    slides = (
+        ("automotive-line.webp", "Automotive manufacturing", "Body shell production"),
+        ("brake-rotor.webp", "Precision braking", "Machined brake assembly"),
+        ("machine-vision.webp", "Machine vision", "Camera-guided inspection"),
+        ("pump-impeller.webp", "Rotating components", "Cast pump impeller"),
+        ("casting-housing.webp", "Casting geometry", "Machined industrial housing"),
+        ("optical-inspection.webp", "Optical verification", "In-line surface inspection"),
+        ("automotive-assembly.webp", "Automotive assembly", "Robotic chassis integration"),
+    )
+    states = "".join(
+        f'<input class="carousel-state" type="radio" name="fv-carousel" id="fv-slide-{index}" {"checked" if index == 0 else ""}>'
+        for index in range(len(slides))
+    )
+    figures = "".join(
+        f'''<figure class="slide slide-{index}">
+                <img src="/app/static/media/{filename}" alt="{escape(title)}" {'fetchpriority="high"' if index == 0 else 'loading="lazy"'} decoding="async">
+                <figcaption><span>{escape(kicker)}</span><strong>{escape(title)}</strong></figcaption>
+            </figure>'''
+        for index, (filename, kicker, title) in enumerate(slides)
+    )
+    dots = "".join(
+        f'<label class="dot" for="fv-slide-{index}" aria-label="Show slide {index + 1}"></label>'
+        for index in range(len(slides))
+    )
+    counters = "".join(
+        f'<div class="counter counter-{index}"><span>{index + 1:02}</span><i></i><span>07</span></div>'
+        for index in range(len(slides))
+    )
+    arrows = "".join(
+        f'''<div class="arrow-set arrow-{index}">
+                <label for="fv-slide-{(index - 1) % len(slides)}" aria-label="Previous image">&#8592;</label>
+                <label for="fv-slide-{(index + 1) % len(slides)}" aria-label="Next image">&#8594;</label>
+            </div>'''
+        for index in range(len(slides))
+    )
+    state_rules = "".join(
+        f'''#fv-slide-{index}:checked ~ .viewport .slide-{index}{{opacity:1;pointer-events:auto;z-index:1}}
+            #fv-slide-{index}:checked ~ .viewport .slide-{index} img{{transform:scale(1.065)}}
+            #fv-slide-{index}:checked ~ .controls .counter-{index},#fv-slide-{index}:checked ~ .controls .arrow-{index}{{display:flex}}
+            #fv-slide-{index}:checked ~ .controls .dot[for="fv-slide-{index}"]{{width:38px;background:#c87932}}'''
+        for index in range(len(slides))
+    )
+    st.html(
+        f"""
+        <div class="carousel" tabindex="0" aria-roledescription="carousel" aria-label="Industrial inspection environments">
+            {states}
+            <div class="viewport">{figures}</div>
+            <div class="controls">
+                <div class="counter-wrap">{counters}</div>
+                <div class="dots">{dots}</div>
+                <div class="arrows">{arrows}</div>
             </div>
-        </section>
-        """,
-        unsafe_allow_html=True,
+        </div>
+        <style>
+            *{{box-sizing:border-box}} html,body{{margin:0;background:transparent;color:#f1efe9;font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif}}
+            .carousel{{position:relative;overflow:hidden;border:1px solid rgba(228,224,214,.16);border-radius:8px;background:#0d1011;box-shadow:0 24px 64px rgba(0,0,0,.34);outline:none}}
+            .carousel-state{{position:absolute;opacity:0;pointer-events:none}}
+            .viewport{{position:relative;height:420px;overflow:hidden}}
+            .slide{{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none;transition:opacity .85s cubic-bezier(.2,.7,.2,1)}}
+            .slide img{{width:100%;height:100%;object-fit:cover;transform:scale(1.015);transition:transform 7s ease-out,filter .35s ease;filter:saturate(.82) contrast(1.05)}}
+            .slide:after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,7,8,.88) 100%),linear-gradient(90deg,rgba(5,7,8,.26),transparent 48%)}}
+            figcaption{{position:absolute;z-index:2;left:clamp(1.2rem,3vw,2.4rem);bottom:clamp(1.2rem,3vw,2.2rem);display:grid;gap:.35rem}}
+            figcaption span{{color:#dea05f;font-size:.72rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase}}
+            figcaption strong{{font-size:clamp(1.55rem,3vw,2.5rem);font-weight:520;letter-spacing:-.035em}}
+            .controls{{height:58px;display:grid;grid-template-columns:110px 1fr 110px;align-items:center;padding:0 1.1rem;border-top:1px solid rgba(228,224,214,.12);background:linear-gradient(90deg,#101315,#0c0f10)}}
+            .counter{{display:none;align-items:center;gap:.55rem;color:#747a77;font-size:.72rem;letter-spacing:.12em}}
+            .counter span:first-child{{color:#e4a263}} .counter i{{width:28px;height:1px;background:rgba(228,224,214,.22)}}
+            .dots{{display:flex;justify-content:center;gap:.55rem}}
+            .dot{{display:block;width:22px;height:2px;padding:0;background:rgba(228,224,214,.22);cursor:pointer;transition:width .22s ease,background .22s ease}}
+            .arrows{{display:flex;justify-content:flex-end;gap:.45rem}}
+            .arrow-set{{display:none;gap:.45rem}}
+            .arrows label{{display:grid;place-items:center;width:38px;height:34px;border:1px solid rgba(228,224,214,.18);border-radius:3px;background:rgba(255,255,255,.025);color:#ddd9d0;font-size:1rem;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}}
+            .arrows label:hover{{border-color:rgba(226,163,99,.62);background:rgba(200,121,50,.10);transform:translateY(-1px)}}
+            .carousel:hover{{border-color:rgba(226,163,99,.28)}}
+            {state_rules}
+            @media(max-width:600px){{.viewport{{height:300px}}.controls{{grid-template-columns:64px 1fr 88px;padding:0 .7rem}}.counter i{{display:none}}.dot{{width:12px}}.arrows label{{width:34px}}figcaption{{left:1rem;bottom:1rem}}{''.join(f'#fv-slide-{index}:checked ~ .controls .dot[for="fv-slide-{index}"]{{width:24px}}' for index in range(len(slides)))}}}
+            @media(prefers-reduced-motion:reduce){{.slide,.slide img,.dot,.arrows label{{transition:none!important}}.slide img{{transform:none!important}}}}
+        </style>
+        """
     )
 
 

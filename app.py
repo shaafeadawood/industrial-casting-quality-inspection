@@ -13,9 +13,9 @@ from PIL import Image, UnidentifiedImageError
 from components.ui import (
     artifact_status,
     empty_state,
-    foundry_scene,
     hero,
     inject_styles,
+    media_carousel,
     page_header,
     section_title,
     sidebar_brand,
@@ -90,7 +90,11 @@ def render_overview() -> None:
         """,
         unsafe_allow_html=True,
     )
-    foundry_scene()
+    section_title(
+        "Built for the inspection line",
+        "From automotive assembly to optical verification, the interface stays grounded in real manufacturing environments.",
+    )
+    media_carousel()
 
 
 def render_live_inspection() -> None:
