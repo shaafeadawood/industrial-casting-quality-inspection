@@ -329,6 +329,23 @@ def inject_styles() -> None:
         .fv-spec strong {{ display: block; font-size: .98rem; font-weight: 600; color: #e8e6df; margin-bottom: .32rem; }}
         .fv-spec span {{ color: #858987; font-size: .82rem; }}
 
+        .fv-overview-workflow {{
+            display:grid;
+            grid-template-columns:repeat(3,1fr);
+            margin-top:1rem;
+            border-top:1px solid var(--fv-line);
+            border-bottom:1px solid var(--fv-line);
+        }}
+        .fv-overview-workflow > div {{ position:relative; min-height:170px; padding:1.55rem 1.4rem; border-right:1px solid var(--fv-line); overflow:hidden; }}
+        .fv-overview-workflow > div:last-child {{ border-right:0; }}
+        .fv-overview-workflow > div:after {{ content:""; position:absolute; left:0; bottom:0; width:0; height:2px; background:var(--fv-bronze); transition:width .35s ease; }}
+        .fv-overview-workflow > div:hover:after {{ width:100%; }}
+        .fv-overview-workflow i {{ display:grid; place-items:center; width:36px; height:36px; margin-bottom:1.1rem; color:var(--fv-bronze-soft); border:1px solid rgba(200,121,50,.3); border-radius:50%; background:rgba(200,121,50,.07); }}
+        .fv-overview-workflow strong {{ display:block; color:#eeeae2; font-size:1.02rem; font-weight:600; margin-bottom:.38rem; }}
+        .fv-overview-workflow span {{ display:block; max-width:340px; color:#858b87; font-size:.84rem; line-height:1.65; }}
+        .fv-overview-note {{ display:flex; align-items:center; justify-content:space-between; gap:2rem; padding:1.35rem 0; color:#8b908d; font-size:.82rem; }}
+        .fv-overview-note strong {{ color:#d9d6cf; font-weight:560; }}
+
         .fv-empty {{
             min-height: 138px;
             display: flex;
@@ -594,6 +611,10 @@ def inject_styles() -> None:
             .fv-page-head h1 {{ font-size:2.15rem !important; }}
             .fv-page-head p {{ font-size:.94rem; max-width:92%; }}
             .fv-spec-row {{ grid-template-columns:1fr; }}
+            .fv-overview-workflow {{ grid-template-columns:1fr; }}
+            .fv-overview-workflow > div {{ min-height:0; border-right:0; border-bottom:1px solid var(--fv-line); }}
+            .fv-overview-workflow > div:last-child {{ border-bottom:0; }}
+            .fv-overview-note {{ align-items:flex-start; flex-direction:column; gap:.4rem; }}
             .fv-spec {{ border-right:0; border-bottom:1px solid var(--fv-line); padding:1rem .9rem; }}
             .fv-flow {{ grid-template-columns: 1fr; }}
             .fv-flow-step {{ padding:.95rem .7rem .95rem 1rem; }}
@@ -731,18 +752,20 @@ def media_carousel() -> None:
             .viewport{{position:relative;height:460px;overflow:hidden}}
             .slide{{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none;transition:opacity .8s cubic-bezier(.2,.7,.2,1)}}
             .slide.active{{opacity:1;pointer-events:auto;z-index:1}}
-            .slide img{{width:100%;height:100%;object-fit:cover;transform:scale(1.01);filter:saturate(.84) contrast(1.06);transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .45s ease}}
+            .slide img{{width:100%;height:100%;object-fit:cover;transform:scale(1.01);filter:saturate(.84) contrast(1.06) brightness(.9);transition:transform .75s cubic-bezier(.2,.75,.2,1),filter .45s ease}}
             .slide.active img{{animation:fv-ken-burns 5s linear both}}
-            .slide:after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,7,8,.88) 100%),linear-gradient(90deg,rgba(5,7,8,.26),transparent 48%)}}
-            figcaption{{position:absolute;z-index:2;left:clamp(1.2rem,3vw,2.4rem);bottom:clamp(1.2rem,3vw,2.2rem);display:grid;gap:.35rem}}
+            .slide:after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,7,8,.9) 100%),linear-gradient(90deg,rgba(5,7,8,.32),transparent 52%);transition:background .45s ease}}
+            figcaption{{position:absolute;z-index:2;left:clamp(1.2rem,3vw,2.4rem);bottom:clamp(1.2rem,3vw,2.2rem);display:grid;gap:.35rem;transform:translateY(5px);transition:transform .4s cubic-bezier(.2,.75,.2,1)}}
             figcaption span{{color:#dea05f;font-size:.72rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase}}
             figcaption strong{{font-size:clamp(1.55rem,3vw,2.5rem);font-weight:520;letter-spacing:-.035em}}
             .carousel-arrows{{position:absolute;inset:0;z-index:4;pointer-events:none}}
             .carousel-arrows button{{position:absolute;top:50%;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(238,232,220,.28);border-radius:50%;background:rgba(8,11,12,.64);backdrop-filter:blur(12px);color:#f0ede6;font-size:1.25rem;line-height:1;cursor:pointer;pointer-events:auto;box-shadow:0 10px 28px rgba(0,0,0,.32);transform:translateY(-50%);transition:border-color .2s ease,background .2s ease,transform .2s ease,opacity .2s ease}}
             .carousel-arrows .previous{{left:18px}}.carousel-arrows .next{{right:18px}}
             .carousel-arrows button:hover{{border-color:rgba(226,163,99,.78);background:rgba(139,74,28,.72);transform:translateY(-50%) scale(1.06)}}
-            .carousel:hover{{border-color:rgba(226,163,99,.34);box-shadow:0 28px 72px rgba(0,0,0,.42)}}
-            .carousel:hover .slide.active img{{transform:scale(1.055);filter:saturate(.95) contrast(1.08)}}
+            .carousel:hover{{border-color:rgba(226,163,99,.62);box-shadow:0 32px 80px rgba(0,0,0,.5),inset 0 0 0 1px rgba(226,163,99,.12)}}
+            .carousel:hover .slide.active img{{animation-play-state:paused;transform:scale(1.095);filter:saturate(1.08) contrast(1.13) brightness(1.02)}}
+            .carousel:hover .slide.active:after{{background:linear-gradient(180deg,rgba(5,7,8,.04) 22%,rgba(5,7,8,.82) 100%),linear-gradient(90deg,rgba(5,7,8,.18),transparent 58%)}}
+            .carousel:hover figcaption{{transform:translateY(-7px)}}
             @keyframes fv-ken-burns{{from{{transform:scale(1.01)}}to{{transform:scale(1.055)}}}}
             @media(max-width:600px){{.viewport{{height:350px}}.carousel-arrows button{{width:42px;height:42px}}.carousel-arrows .previous{{left:10px}}.carousel-arrows .next{{right:10px}}figcaption{{left:1rem;bottom:1rem}}}}
             @media(prefers-reduced-motion:reduce){{.slide,.slide img,.carousel-arrows button{{animation:none!important;transition:none!important}}.slide img{{transform:none!important}}}}

@@ -97,6 +97,21 @@ def render_overview() -> None:
         "From automotive assembly to optical verification, the interface stays grounded in real manufacturing environments.",
     )
     media_carousel()
+    section_title(
+        "From image to inspection decision",
+        "A focused workflow keeps every prediction traceable from the uploaded casting image to the final classification output.",
+    )
+    st.markdown(
+        f"""
+        <div class="fv-overview-workflow fv-scroll-reveal">
+            <div><i>{icon('image', 18)}</i><strong>Capture</strong><span>Upload a clear casting image and retain the original preview for direct visual comparison.</span></div>
+            <div><i>{icon('scan', 18)}</i><strong>Standardize</strong><span>Apply the notebook-verified grayscale resize and normalization contract before inference.</span></div>
+            <div><i>{icon('chip', 18)}</i><strong>Classify</strong><span>Run the selected local architecture and review its class, confidence and measured inference time.</span></div>
+        </div>
+        <div class="fv-overview-note"><strong>Designed for evidence-led review.</strong><span>Model analytics and confusion behavior remain connected to the exported experimental artifacts.</span></div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_live_inspection() -> None:
