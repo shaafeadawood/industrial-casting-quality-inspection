@@ -679,21 +679,13 @@ def media_carousel() -> None:
             </figure>'''
         for index, (filename, kicker, title) in enumerate(slides)
     )
-    dots = "".join(
-        f'<button type="button" class="dot {"active" if index == 0 else ""}" data-index="{index}" aria-label="Show slide {index + 1}"></button>'
-        for index in range(len(slides))
-    )
     st.iframe(
         f"""
         <div class="carousel" tabindex="0" aria-roledescription="carousel" aria-label="Industrial inspection environments">
             <div class="viewport">{figures}</div>
-            <div class="controls">
-                <div class="counter" aria-live="polite"><span>01</span><i></i><span>07</span></div>
-                <div class="dots">{dots}</div>
-                <div class="arrows">
-                    <button type="button" data-direction="previous" aria-label="Previous image">&#8592;</button>
-                    <button type="button" data-direction="next" aria-label="Next image">&#8594;</button>
-                </div>
+            <div class="carousel-arrows">
+                <button type="button" class="previous" data-direction="previous" aria-label="Previous image">&#8592;</button>
+                <button type="button" class="next" data-direction="next" aria-label="Next image">&#8594;</button>
             </div>
         </div>
         <style>
@@ -708,42 +700,32 @@ def media_carousel() -> None:
             figcaption{{position:absolute;z-index:2;left:clamp(1.2rem,3vw,2.4rem);bottom:clamp(1.2rem,3vw,2.2rem);display:grid;gap:.35rem}}
             figcaption span{{color:#dea05f;font-size:.72rem;font-weight:650;letter-spacing:.16em;text-transform:uppercase}}
             figcaption strong{{font-size:clamp(1.55rem,3vw,2.5rem);font-weight:520;letter-spacing:-.035em}}
-            .controls{{height:58px;display:grid;grid-template-columns:110px 1fr 110px;align-items:center;padding:0 1.1rem;border-top:1px solid rgba(228,224,214,.12);background:linear-gradient(90deg,#101315,#0c0f10)}}
-            .counter{{display:flex;align-items:center;gap:.55rem;color:#747a77;font-size:.72rem;letter-spacing:.12em}}
-            .counter span:first-child{{color:#e4a263}}.counter i{{width:28px;height:1px;background:rgba(228,224,214,.22)}}
-            .dots{{display:flex;justify-content:center;gap:.55rem}}
-            .dot{{display:block;width:22px;height:2px;padding:0;border:0;background:rgba(228,224,214,.22);cursor:pointer;transform-origin:center;transition:transform .22s ease,background .22s ease}}
-            .dot.active{{background:#c87932;transform:scaleX(1.7)}}
-            .arrows{{display:flex;justify-content:flex-end;gap:.45rem}}
-            .arrows button{{display:grid;place-items:center;width:38px;height:34px;border:1px solid rgba(228,224,214,.18);border-radius:3px;background:rgba(255,255,255,.025);color:#ddd9d0;font-size:1rem;cursor:pointer;transition:border-color .2s ease,background .2s ease,transform .2s ease}}
-            .arrows button:hover{{border-color:rgba(226,163,99,.62);background:rgba(200,121,50,.10);transform:translateY(-1px)}}
+            .carousel-arrows{{position:absolute;inset:0;z-index:4;pointer-events:none}}
+            .carousel-arrows button{{position:absolute;top:50%;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid rgba(238,232,220,.28);border-radius:50%;background:rgba(8,11,12,.64);backdrop-filter:blur(12px);color:#f0ede6;font-size:1.25rem;line-height:1;cursor:pointer;pointer-events:auto;box-shadow:0 10px 28px rgba(0,0,0,.32);transform:translateY(-50%);transition:border-color .2s ease,background .2s ease,transform .2s ease,opacity .2s ease}}
+            .carousel-arrows .previous{{left:18px}}.carousel-arrows .next{{right:18px}}
+            .carousel-arrows button:hover{{border-color:rgba(226,163,99,.78);background:rgba(139,74,28,.72);transform:translateY(-50%) scale(1.06)}}
             .carousel:hover{{border-color:rgba(226,163,99,.34);box-shadow:0 28px 72px rgba(0,0,0,.42)}}
             .carousel:hover .slide.active img{{transform:scale(1.055);filter:saturate(.95) contrast(1.08)}}
             @keyframes fv-ken-burns{{from{{transform:scale(1.01)}}to{{transform:scale(1.055)}}}}
-            @media(max-width:600px){{.viewport{{height:350px}}.controls{{grid-template-columns:64px 1fr 88px;padding:0 .7rem}}.counter i{{display:none}}.dot{{width:12px}}.arrows button{{width:34px}}figcaption{{left:1rem;bottom:1rem}}}}
-            @media(prefers-reduced-motion:reduce){{.slide,.slide img,.dot,.arrows button{{animation:none!important;transition:none!important}}.slide img{{transform:none!important}}}}
+            @media(max-width:600px){{.viewport{{height:350px}}.carousel-arrows button{{width:42px;height:42px}}.carousel-arrows .previous{{left:10px}}.carousel-arrows .next{{right:10px}}figcaption{{left:1rem;bottom:1rem}}}}
+            @media(prefers-reduced-motion:reduce){{.slide,.slide img,.carousel-arrows button{{animation:none!important;transition:none!important}}.slide img{{transform:none!important}}}}
         </style>
         <script>
             (() => {{
                 const root = document.querySelector('.carousel');
                 const slides = [...root.querySelectorAll('.slide')];
-                const dots = [...root.querySelectorAll('.dot')];
-                const current = root.querySelector('.counter span:first-child');
                 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 let active = 0;
                 let timer = null;
                 const show = (next) => {{
                     active = (next + slides.length) % slides.length;
                     slides.forEach((slide, index) => slide.classList.toggle('active', index === active));
-                    dots.forEach((dot, index) => dot.classList.toggle('active', index === active));
-                    current.textContent = String(active + 1).padStart(2, '0');
                 }};
                 const stop = () => {{ window.clearInterval(timer); timer = null; }};
                 const start = () => {{
                     stop();
-                    if (!reducedMotion) timer = window.setInterval(() => show(active + 1), 5000);
+                    if (!reducedMotion) timer = window.setInterval(() => show(active + 1), 3200);
                 }};
-                dots.forEach((dot) => dot.addEventListener('click', () => {{ show(Number(dot.dataset.index)); start(); }}));
                 root.querySelector('[data-direction="previous"]').addEventListener('click', () => {{ show(active - 1); start(); }});
                 root.querySelector('[data-direction="next"]').addEventListener('click', () => {{ show(active + 1); start(); }});
                 root.addEventListener('mouseenter', stop);
