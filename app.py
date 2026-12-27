@@ -14,6 +14,7 @@ from components.ui import (
     artifact_status,
     empty_state,
     hero,
+    icon,
     inject_styles,
     media_carousel,
     page_header,
@@ -27,7 +28,7 @@ from services.artifacts import (
 from services.inference import InferenceUnavailable, load_registry, predict, prepare_preview
 
 
-PAGES = ("Live Inspection", "Overview", "Model Analytics", "Methodology")
+PAGES = ("Overview", "Live Inspection", "Model Analytics", "Methodology")
 PLOT_CONFIG = {
     "displaylogo": False,
     "responsive": True,
@@ -46,6 +47,11 @@ inject_styles()
 
 def switch_page(page: str) -> None:
     st.session_state.page = page
+
+
+def sync_page(widget_key: str) -> None:
+    """Keep the desktop and mobile navigation controls on one page state."""
+    st.session_state.page = st.session_state[widget_key]
 
 
 def plot_layout(fig: go.Figure, *, height: int = 410) -> go.Figure:
@@ -343,40 +349,119 @@ def render_methodology() -> None:
         compact=True,
         variant="methodology",
     )
-    stages = [
-        ("Partition", "Leakage prevention", "Separate train, validation and test data before any learned or augmented transformations are applied."),
-        ("Prepare", "Image pipeline", "Decode, resize and normalize casting images; apply augmentation to the training stream only."),
-        ("Learn", "CNN training", "Train baseline and improved convolutional models with batch normalization, regularization and early stopping."),
-        ("Transfer", "Feature extraction", "Initialize MobileNetV2 and EfficientNetB0 from pretrained weights and begin with frozen feature backbones."),
-        ("Refine", "Fine-tuning", "Unfreeze selected backbone layers, reduce the learning rate and monitor validation behavior carefully."),
-        ("Select", "Comparative evaluation", "Compare held-out metrics, confusion behavior, missed defects and complexity before selecting a model."),
-    ]
-    flow = "".join(
-        f"<div class='fv-flow-step'><strong>{escape(short)}</strong><span>{escape(title)}</span></div>"
-        for short, title, _ in stages
+    workflow = (
+        ("shield", "Clean", "Hash audit"),
+        ("image", "Prepare", "128 × 128"),
+        ("layers", "Learn", "Two CNNs"),
+        ("chip", "Transfer", "Two backbones"),
+        ("scan", "Refine", "Last 30 layers"),
+        ("chart", "Evaluate", "Held-out test"),
+        ("aperture", "Validate", "Five folds"),
     )
-    st.markdown(f'<div class="fv-flow">{flow}</div>', unsafe_allow_html=True)
+    workflow_html = "".join(
+        f"<div class='fv-method-node'><i>{icon(icon_name, 20)}</i><strong>{label}</strong><span>{detail}</span></div>"
+        for icon_name, label, detail in workflow
+    )
+    st.markdown(f'<div class="fv-method-pipeline fv-scroll-reveal">{workflow_html}</div>', unsafe_allow_html=True)
 
     st.markdown(
-        """
-        <div class="fv-method-grid fv-scroll-reveal">
-            <div><strong>Leakage control</strong><span>Partition before augmentation, restrict learned transformations to training data, and reserve the test set for final evaluation.</span></div>
-            <div><strong>Transfer-learning protocol</strong><span>Freeze feature backbones first, then unfreeze selected layers at a lower learning rate with early stopping.</span></div>
-        </div>
+        f"""
+        <section class="fv-method-section fv-scroll-reveal">
+            <div class="fv-method-section-head"><i>{icon('shield', 24)}</i><div><small>Dataset integrity</small><h2>Clean before learning</h2></div></div>
+            <div class="fv-method-foundation">
+                <div class="fv-data-map">
+                    <div><span>Original train</span><strong>6,633</strong></div>
+                    <b>SHA-256 audit</b>
+                    <div class="accent"><span>Clean development set</span><strong>6,569</strong></div>
+                    <b>Test isolation</b>
+                    <div><span>Original test set</span><strong>715</strong></div>
+                </div>
+                <div class="fv-method-brief">
+                    <strong>Leakage barrier</strong>
+                    <p>Exact train–test overlaps and repeated training images are removed by file hash. Conflicting-label duplicates are excluded rather than reassigned.</p>
+                    <span>def_front · class 0</span><span>ok_front · class 1</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="fv-method-section fv-scroll-reveal">
+            <div class="fv-method-section-head"><i>{icon('image', 24)}</i><div><small>Input pipeline</small><h2>One controlled image contract</h2></div></div>
+            <div class="fv-preprocess-flow">
+                <div><strong>Decode</strong><span>Grayscale channel</span></div><em></em>
+                <div><strong>Resize</strong><span>128 × 128 pixels</span></div><em></em>
+                <div><strong>Normalize</strong><span>Pixel range [0, 1]</span></div><em></em>
+                <div><strong>Augment</strong><span>Train stream only</span></div>
+            </div>
+            <div class="fv-method-callout"><strong>80 / 20</strong><span>The cleaned development set uses a reproducible training–validation split with seed 42. The original test folder stays outside optimization.</span></div>
+        </section>
+
+        <section class="fv-method-section fv-scroll-reveal">
+            <div class="fv-method-section-head"><i>{icon('chip', 24)}</i><div><small>Architecture study</small><h2>Four models, one comparison protocol</h2></div></div>
+            <div class="fv-architecture-grid">
+                <article><div class="fv-architecture-icon">{icon('layers', 22)}</div><small>Baseline</small><h3>Basic CNN</h3><p>32-filter convolution, max pooling, 20% dropout, dense head and sigmoid output.</p></article>
+                <article><div class="fv-architecture-icon">{icon('layers', 22)}</div><small>Regularized</small><h3>Improved CNN</h3><p>32→64→128 feature blocks, batch normalization, augmentation, global pooling and 30% dropout.</p></article>
+                <article><div class="fv-architecture-icon">{icon('chip', 22)}</div><small>Transfer</small><h3>MobileNetV2</h3><p>Grayscale→RGB, [-1, 1] scaling, frozen ImageNet backbone and a 64-unit classification head.</p></article>
+                <article><div class="fv-architecture-icon">{icon('chip', 22)}</div><small>Selected</small><h3>EfficientNetB0</h3><p>Grayscale→RGB, restored 0–255 range, global pooling and the same controlled binary head.</p></article>
+            </div>
+        </section>
+
+        <section class="fv-method-section fv-scroll-reveal">
+            <div class="fv-method-section-head"><i>{icon('scan', 24)}</i><div><small>Training control</small><h2>Freeze, adapt, verify</h2></div></div>
+            <div class="fv-training-track">
+                <div><span>01</span><strong>Feature extraction</strong><p>Train each new classifier while the pretrained backbone remains frozen.</p></div>
+                <div><span>02</span><strong>Fine-tuning</strong><p>Unfreeze the final 30 layers, keep batch normalization frozen and lower Adam to 1×10⁻⁵.</p></div>
+                <div><span>03</span><strong>Guard rails</strong><p>Early stopping restores best weights; plateau detection halves learning rate to 1×10⁻⁶.</p></div>
+                <div><span>04</span><strong>Rollback</strong><p>EfficientNetB0 restores frozen-stage weights whenever fine-tuning worsens validation loss.</p></div>
+            </div>
+        </section>
+
+        <section class="fv-method-section fv-scroll-reveal">
+            <div class="fv-method-section-head"><i>{icon('chart', 24)}</i><div><small>Evaluation</small><h2>Defect risk drives selection</h2></div></div>
+            <div class="fv-evaluation-flow">
+                <div><strong>Same test set</strong><span>All four architectures</span></div>
+                <div><strong>Threshold 0.50</strong><span>Sigmoid decision rule</span></div>
+                <div><strong>Defective is positive</strong><span>Precision · recall · F1</span></div>
+                <div><strong>Error inspection</strong><span>Confusion matrices · missed defects</span></div>
+            </div>
+        </section>
+
+        <section class="fv-cv-section fv-scroll-reveal">
+            <div class="fv-cv-copy">
+                <small>Stability study</small><h2>Stratified 5-fold cross-validation</h2>
+                <p>EfficientNetB0 is rebuilt for every fold on the cleaned development set. Each fold repeats frozen-head training and controlled fine-tuning; the original test set remains separate.</p>
+                <div class="fv-cv-summary"><strong>99.62%</strong><span>mean accuracy</span><b>± 0.15%</b><span>standard deviation</span></div>
+            </div>
+            <div class="fv-fold-chart" aria-label="Five fold accuracies from the completed notebook">
+                <div><span>Fold 1</span><i><b style="width:39.12%"></b></i><strong>99.39%</strong></div>
+                <div><span>Fold 2</span><i><b style="width:77.17%"></b></i><strong>99.77%</strong></div>
+                <div><span>Fold 3</span><i><b style="width:69.56%"></b></i><strong>99.70%</strong></div>
+                <div><span>Fold 4</span><i><b style="width:54.34%"></b></i><strong>99.54%</strong></div>
+                <div><span>Fold 5</span><i><b style="width:69.54%"></b></i><strong>99.70%</strong></div>
+                <small>Scale: 99.0–100.0% · completed notebook results</small>
+            </div>
+        </section>
         """,
-        unsafe_allow_html=True,
-    )
-
-    st.markdown(
-        '<div class="fv-method-note"><strong>Selection discipline</strong><span>Held-out metrics, false negatives, confusion behavior and model cost are reviewed together before deployment.</span></div>',
         unsafe_allow_html=True,
     )
 
 
 def main() -> None:
     requested_page = st.query_params.get("page")
-    initial_page = requested_page if requested_page in PAGES else "Live Inspection"
+    initial_page = requested_page if requested_page in PAGES else "Overview"
     st.session_state.setdefault("page", initial_page)
+    st.session_state["desktop_page"] = st.session_state.page
+    st.session_state["mobile_page"] = st.session_state.page
+
+    with st.sidebar:
+        topbar_brand()
+        st.radio(
+            "Application navigation",
+            PAGES,
+            key="mobile_page",
+            on_change=sync_page,
+            args=("mobile_page",),
+        )
+
     brand, navigation = st.columns([1, 2.35], vertical_alignment="center")
     with brand:
         topbar_brand()
@@ -384,10 +469,12 @@ def main() -> None:
         st.segmented_control(
             "Application navigation",
             PAGES,
-            key="page",
+            key="desktop_page",
             selection_mode="single",
             label_visibility="collapsed",
             width="stretch",
+            on_change=sync_page,
+            args=("desktop_page",),
         )
 
     renderers = {

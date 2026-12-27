@@ -121,7 +121,7 @@ def inject_styles() -> None:
             animation: fv-page-in .32s cubic-bezier(.2,.7,.2,1) both;
         }}
 
-        [data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"] {{ display:none !important; }}
+        [data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {{ display:none !important; }}
         [data-testid="stMain"] {{ width:100%; }}
 
         [data-testid="stHorizontalBlock"]:has(.fv-top-brand) {{
@@ -191,7 +191,8 @@ def inject_styles() -> None:
         }}
 
         .fv-hero {{
-            min-height: 440px;
+            min-height: 560px;
+            height: clamp(560px, 66vh, 760px);
             position: relative;
             overflow: hidden;
             border: 1px solid var(--fv-line);
@@ -221,6 +222,7 @@ def inject_styles() -> None:
             filter: saturate(.96) contrast(1.07) brightness(.78);
             transition:transform 1.1s cubic-bezier(.2,.7,.2,1), filter .6s ease;
         }}
+        .fv-hero video.fv-hero-media {{ width:100% !important; height:100% !important; object-fit:cover !important; }}
         .fv-hero:hover .fv-hero-media {{ transform:scale(1.025); filter:saturate(1.04) contrast(1.08) brightness(.82); }}
         .fv-hero:after {{
             content: "";
@@ -253,7 +255,8 @@ def inject_styles() -> None:
         .fv-page-head {{
             position: relative;
             overflow: hidden;
-            min-height: 330px;
+            min-height: 560px;
+            height: clamp(560px, 66vh, 760px);
             display: flex;
             align-items: center;
             padding: clamp(1.75rem, 3.4vw, 3rem);
@@ -267,11 +270,12 @@ def inject_styles() -> None:
         .fv-page-head:before {{ content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(7,9,10,.98) 0%, rgba(7,9,10,.80) 48%, rgba(7,9,10,.18) 100%); }}
         .fv-page-head:after {{ content:""; position:absolute; inset:0; z-index:0; pointer-events:none; box-shadow:inset 0 0 85px rgba(0,0,0,.5); background:linear-gradient(112deg, transparent 58%, rgba(226,163,99,.08) 67%, transparent 75%); }}
         .fv-page-head-media {{ position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:62% center; filter:saturate(.82) contrast(1.08) brightness(.82); transition:transform 1.15s cubic-bezier(.2,.7,.2,1), filter .6s ease; }}
-        .fv-page-head.analytics .fv-page-head-media {{ object-position:64% 56%; }}
+        .fv-page-head img.fv-page-head-media {{ width:100% !important; height:100% !important; object-fit:cover !important; }}
+        .fv-page-head.analytics .fv-page-head-media {{ object-position:72% 56%; }}
         .fv-page-head.methodology .fv-page-head-media {{ object-position:64% 52%; }}
         .fv-page-head:hover .fv-page-head-media {{ transform:scale(1.045); filter:saturate(.96) contrast(1.1) brightness(.87); }}
         .fv-page-head > div {{ position:relative; z-index:1; max-width:760px; }}
-        .fv-page-head.compact {{ min-height: 310px; }}
+        .fv-page-head.compact {{ min-height:560px; }}
         .fv-page-head h1 {{ font-size: clamp(2.25rem, 3.8vw, 3.8rem) !important; line-height: 1 !important; margin: 0 0 .55rem !important; }}
         .fv-page-head p {{ color: #b4b8b5; font-size: 1rem; line-height:1.55; margin: 0; max-width: 720px; }}
         .fv-page-head .fv-eyebrow {{ margin-bottom:.65rem; }}
@@ -394,6 +398,71 @@ def inject_styles() -> None:
         .fv-method-grid strong {{ display:block; color:#e1dfd8; margin-bottom:.35rem; }}
         .fv-method-grid span {{ color:#929795; line-height:1.6; font-size:.9rem; }}
 
+        .fv-method-pipeline {{ display:grid; grid-template-columns:repeat(7,1fr); gap:0; margin:1.2rem 0 2rem; border:1px solid var(--fv-line); background:rgba(12,15,16,.74); overflow:hidden; }}
+        .fv-method-node {{ position:relative; display:grid; align-content:center; min-height:118px; padding:1rem; border-right:1px solid var(--fv-line); transition:background .2s ease, transform .2s ease; }}
+        .fv-method-node:last-child {{ border-right:0; }}
+        .fv-method-node:after {{ content:""; position:absolute; top:50%; right:-5px; z-index:2; width:8px; height:8px; border-top:1px solid var(--fv-bronze); border-right:1px solid var(--fv-bronze); transform:rotate(45deg); background:#0d1011; }}
+        .fv-method-node:last-child:after {{ display:none; }}
+        .fv-method-node:hover {{ background:rgba(200,121,50,.065); transform:translateY(-2px); }}
+        .fv-method-node i {{ color:var(--fv-bronze-soft); height:22px; margin-bottom:.55rem; }}
+        .fv-method-node strong {{ color:#ece8df; font-size:.9rem; }}
+        .fv-method-node span {{ color:#737976; font-size:.72rem; margin-top:.22rem; }}
+
+        .fv-method-section {{ margin:0 0 1rem; padding:clamp(1.3rem,2.7vw,2.2rem); border:1px solid var(--fv-line); background:linear-gradient(145deg,rgba(18,22,24,.95),rgba(10,13,14,.96)); box-shadow:inset 0 1px rgba(255,255,255,.025); }}
+        .fv-method-section-head {{ display:flex; align-items:center; gap:.85rem; margin-bottom:1.4rem; }}
+        .fv-method-section-head > i {{ display:grid; place-items:center; width:46px; height:46px; color:var(--fv-bronze-soft); border:1px solid rgba(200,121,50,.35); background:rgba(200,121,50,.07); }}
+        .fv-method-section-head small,.fv-cv-copy > small {{ display:block; color:var(--fv-bronze-soft); font-size:.68rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; margin-bottom:.18rem; }}
+        .fv-method-section h2,.fv-cv-section h2 {{ margin:0 !important; font-size:clamp(1.4rem,2vw,2rem) !important; }}
+        .fv-method-foundation {{ display:grid; grid-template-columns:1.5fr 1fr; gap:1.5rem; align-items:stretch; }}
+        .fv-data-map {{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:.65rem; }}
+        .fv-data-map > div {{ min-height:104px; display:flex; flex-direction:column; justify-content:center; padding:1rem; border:1px solid var(--fv-line); background:#0c0f10; }}
+        .fv-data-map > div.accent {{ border-color:rgba(200,121,50,.45); background:linear-gradient(145deg,rgba(200,121,50,.12),rgba(12,15,16,.94)); }}
+        .fv-data-map span {{ color:#858b88; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; }}
+        .fv-data-map strong {{ color:#eeeae1; font-size:1.55rem; margin-top:.35rem; }}
+        .fv-data-map b {{ color:#777d79; font-size:.64rem; font-weight:600; writing-mode:vertical-rl; text-transform:uppercase; letter-spacing:.08em; }}
+        .fv-method-brief {{ padding:1.15rem 1.2rem; border-left:2px solid var(--fv-bronze); background:rgba(255,255,255,.018); }}
+        .fv-method-brief strong {{ color:#e7e3da; }}
+        .fv-method-brief p {{ color:#939996; font-size:.86rem; margin:.5rem 0 .8rem; }}
+        .fv-method-brief span {{ display:inline-block; margin:.25rem .35rem 0 0; padding:.28rem .48rem; color:#aeb3b0; font-size:.7rem; border:1px solid var(--fv-line); }}
+
+        .fv-preprocess-flow {{ display:grid; grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr; align-items:center; }}
+        .fv-preprocess-flow > div {{ min-height:94px; display:flex; flex-direction:column; justify-content:center; padding:1rem; border:1px solid var(--fv-line); background:#0c0f10; }}
+        .fv-preprocess-flow strong {{ color:#e4e1d9; }} .fv-preprocess-flow span {{ color:#858b88; font-size:.8rem; margin-top:.28rem; }}
+        .fv-preprocess-flow em {{ height:1px; background:linear-gradient(90deg,var(--fv-bronze),rgba(200,121,50,.18)); }}
+        .fv-method-callout {{ display:grid; grid-template-columns:auto 1fr; gap:1rem; align-items:center; margin-top:1rem; padding:.85rem 1rem; background:rgba(200,121,50,.055); border-left:2px solid var(--fv-bronze); }}
+        .fv-method-callout strong {{ color:var(--fv-bronze-soft); font-size:1.15rem; }} .fv-method-callout span {{ color:#969b98; font-size:.84rem; }}
+
+        .fv-architecture-grid {{ display:grid; grid-template-columns:repeat(4,1fr); gap:.7rem; }}
+        .fv-architecture-grid article {{ position:relative; min-height:210px; padding:1.15rem; border:1px solid var(--fv-line); background:#0c0f10; overflow:hidden; transition:transform .22s ease,border-color .22s ease; }}
+        .fv-architecture-grid article:hover {{ transform:translateY(-3px); border-color:rgba(200,121,50,.42); }}
+        .fv-architecture-grid article:last-child {{ background:linear-gradient(145deg,rgba(200,121,50,.11),#0c0f10 65%); }}
+        .fv-architecture-icon {{ color:var(--fv-bronze-soft); margin-bottom:1rem; }}
+        .fv-architecture-grid small {{ color:#a66f3e; font-size:.65rem; letter-spacing:.14em; text-transform:uppercase; }}
+        .fv-architecture-grid h3 {{ font-size:1.08rem !important; margin:.3rem 0 .55rem !important; }}
+        .fv-architecture-grid p {{ color:#8e9491; font-size:.82rem; line-height:1.55; margin:0; }}
+
+        .fv-training-track {{ display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--fv-line-strong); }}
+        .fv-training-track > div {{ position:relative; padding:1.25rem 1rem 0; }}
+        .fv-training-track > div:before {{ content:""; position:absolute; top:-4px; left:1rem; width:7px; height:7px; border-radius:50%; background:var(--fv-bronze); box-shadow:0 0 0 5px rgba(200,121,50,.10); }}
+        .fv-training-track span {{ color:#a66f3e; font-size:.67rem; letter-spacing:.12em; }}
+        .fv-training-track strong {{ display:block; color:#e1ded6; margin:.38rem 0; }}
+        .fv-training-track p {{ color:#888e8b; font-size:.8rem; line-height:1.55; margin:0; }}
+        .fv-evaluation-flow {{ display:grid; grid-template-columns:repeat(4,1fr); }}
+        .fv-evaluation-flow > div {{ padding:1rem; border-left:1px solid var(--fv-line); }}
+        .fv-evaluation-flow > div:first-child {{ border-left:0; }}
+        .fv-evaluation-flow strong {{ display:block; color:#e3e0d8; font-size:.9rem; }}
+        .fv-evaluation-flow span {{ display:block; color:#858b88; font-size:.76rem; margin-top:.3rem; }}
+
+        .fv-cv-section {{ display:grid; grid-template-columns:.85fr 1.15fr; gap:2rem; align-items:center; margin-top:1rem; padding:clamp(1.5rem,3vw,2.5rem); border:1px solid rgba(200,121,50,.30); background:radial-gradient(circle at 10% 20%,rgba(200,121,50,.12),transparent 42%),linear-gradient(135deg,#121617,#090b0c); }}
+        .fv-cv-copy p {{ color:#939996; max-width:540px; font-size:.88rem; }}
+        .fv-cv-summary {{ display:grid; grid-template-columns:auto 1fr; gap:.1rem .65rem; width:max-content; margin-top:1.1rem; }}
+        .fv-cv-summary strong {{ color:#f0ece3; font-size:2rem; line-height:1; }} .fv-cv-summary b {{ color:var(--fv-bronze-soft); font-size:1rem; }} .fv-cv-summary span {{ color:#7f8582; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; align-self:center; }}
+        .fv-fold-chart {{ display:grid; gap:.65rem; padding:1.2rem; border:1px solid var(--fv-line); background:rgba(4,6,7,.46); }}
+        .fv-fold-chart > div {{ display:grid; grid-template-columns:55px 1fr 58px; gap:.7rem; align-items:center; }}
+        .fv-fold-chart span,.fv-fold-chart strong {{ color:#aeb2af; font-size:.72rem; }} .fv-fold-chart strong {{ color:#e8e4db; text-align:right; }}
+        .fv-fold-chart i {{ display:block; height:6px; background:#191d1e; overflow:hidden; }} .fv-fold-chart i b {{ display:block; height:100%; background:linear-gradient(90deg,#8d4a1c,#e2a363); }}
+        .fv-fold-chart > small {{ color:#656b68; font-size:.65rem; text-align:right; margin-top:.35rem; }}
+
         .stButton > button, .stDownloadButton > button {{
             min-height: 2.75rem;
             border-radius: 4px;
@@ -466,27 +535,44 @@ def inject_styles() -> None:
             [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [role="radiogroup"], [data-testid="stHorizontalBlock"]:has(.fv-top-brand) [data-baseweb="button-group"] {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
             [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button {{ padding:.45rem .65rem; }}
             .fv-top-brand small {{ display:none; }}
-            .fv-hero {{ min-height: 410px; background-position: 64% center; }}
+            .fv-hero {{ min-height:480px; height:62vh; max-height:650px; background-position:64% center; }}
             .fv-hero-media {{ object-position: 64% center; }}
             .fv-hero-copy {{ width: 100%; padding: 2.2rem; background: linear-gradient(90deg, rgba(5,7,8,.93), rgba(5,7,8,.50), transparent); }}
             .fv-spec-row {{ grid-template-columns: 1fr 1fr; }}
             .fv-spec {{ border-right: 1px solid var(--fv-line); border-bottom: 0; }}
             .fv-spec:last-child {{ border-bottom: 0; }}
             .fv-flow {{ grid-template-columns: 1fr 1fr; gap: .8rem; }}
+            .fv-page-head,.fv-page-head.compact {{ min-height:480px; height:62vh; max-height:650px; }}
+            .fv-method-pipeline {{ grid-template-columns:repeat(4,1fr); }}
+            .fv-method-node {{ border-bottom:1px solid var(--fv-line); }}
+            .fv-method-foundation,.fv-cv-section {{ grid-template-columns:1fr; }}
+            .fv-data-map {{ grid-template-columns:1fr auto 1fr; }}
+            .fv-data-map > div:last-child {{ grid-column:3; }}
+            .fv-data-map > b:nth-of-type(2) {{ display:none; }}
+            .fv-data-map > div:nth-of-type(3) {{ display:none; }}
+            .fv-architecture-grid,.fv-training-track,.fv-evaluation-flow {{ grid-template-columns:repeat(2,1fr); }}
             .fv-result {{ grid-template-columns:1fr 1fr; }}
             .fv-result-main {{ grid-column:1 / -1; }}
         }}
 
         @media (max-width: 600px) {{
             [data-testid="stMainBlockContainer"] {{ padding:.55rem .8rem 2.5rem; }}
-            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) {{ margin-bottom:.8rem; }}
-            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) button {{ min-height:2.35rem; padding:.38rem .52rem; font-size:.78rem !important; }}
+            [data-testid="stSidebar"] {{ display:block !important; width:min(84vw,310px) !important; background:linear-gradient(180deg,#0e1112,#080a0b); border-right:1px solid var(--fv-line); }}
+            [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"], [data-testid="stExpandSidebarButton"] {{ display:flex !important; position:fixed !important; top:.72rem !important; left:.65rem !important; z-index:1000000 !important; }}
+            [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{ padding:1.2rem .9rem; }}
+            [data-testid="stSidebar"] .fv-top-brand {{ padding:.3rem .2rem 1rem; border-bottom:1px solid var(--fv-line); margin-bottom:.8rem; }}
+            [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {{ display:none; }}
+            [data-testid="stSidebar"] [role="radiogroup"] {{ gap:.38rem; }}
+            [data-testid="stSidebar"] [role="radiogroup"] label {{ min-height:2.8rem; padding:.62rem .75rem; border:1px solid transparent; border-radius:4px; color:#b6bab7; }}
+            [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{ color:#fff; border-color:rgba(200,121,50,.42); background:linear-gradient(90deg,rgba(171,94,34,.35),rgba(109,62,28,.13)); }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) {{ margin-bottom:.8rem; grid-template-columns:1fr; padding-left:3.2rem; }}
+            [data-testid="stHorizontalBlock"]:has(.fv-top-brand) > [data-testid="stColumn"]:nth-child(2) {{ display:none !important; }}
             .fv-top-brand img {{ width:32px; height:32px; }}
             .fv-top-brand strong {{ font-size:.98rem; }}
-            .fv-hero {{ min-height:390px; }}
+            .fv-hero {{ min-height:430px; height:58vh; max-height:540px; }}
             .fv-hero h1 {{ font-size: 2.55rem !important; }}
             .fv-hero-copy {{ padding:1.5rem; background:linear-gradient(90deg, rgba(5,7,8,.97), rgba(5,7,8,.72) 58%, rgba(5,7,8,.18)); }}
-            .fv-page-head, .fv-page-head.compact {{ min-height: 280px; padding: 1.35rem; }}
+            .fv-page-head, .fv-page-head.compact {{ min-height:410px; height:55vh; max-height:520px; padding:1.35rem; }}
             .fv-page-head-media {{ object-position:68% center; }}
             .fv-page-head h1 {{ font-size:2.15rem !important; }}
             .fv-page-head p {{ font-size:.94rem; max-width:92%; }}
@@ -507,6 +593,18 @@ def inject_styles() -> None:
             .fv-method-grid {{ grid-template-columns:1fr; }}
             .fv-method-grid > div {{ padding:1rem 0; }}
             .fv-method-grid > div + div {{ border-left:0; border-top:1px solid var(--fv-line); padding-left:0; }}
+            .fv-method-pipeline {{ grid-template-columns:repeat(2,1fr); }}
+            .fv-method-node {{ min-height:102px; }}
+            .fv-method-foundation,.fv-data-map,.fv-preprocess-flow,.fv-architecture-grid,.fv-training-track,.fv-evaluation-flow,.fv-cv-section {{ grid-template-columns:1fr; }}
+            .fv-data-map > b,.fv-preprocess-flow em {{ width:1px; height:22px; justify-self:center; writing-mode:horizontal-tb; }}
+            .fv-data-map > div:nth-of-type(3) {{ display:flex; grid-column:auto; }}
+            .fv-data-map > b:nth-of-type(2) {{ display:block; }}
+            .fv-architecture-grid article {{ min-height:0; }}
+            .fv-training-track {{ border-top:0; }}
+            .fv-training-track > div {{ padding:1rem 0 1rem 1.2rem; border-left:1px solid var(--fv-line-strong); }}
+            .fv-training-track > div:before {{ top:1.3rem; left:-4px; }}
+            .fv-evaluation-flow > div {{ border-left:0; border-top:1px solid var(--fv-line); padding:.85rem 0; }}
+            .fv-fold-chart {{ padding:1rem .8rem; }}
             [data-testid="stPlotlyChart"] {{ margin-left:-.35rem; margin-right:-.35rem; }}
         }}
 
@@ -541,7 +639,7 @@ def hero() -> None:
     poster = media_data_uri("molten-iron-hero.webp")
     video = media_data_uri("foundryvision-hero.mp4")
     video_markup = (
-        f'''<video class="fv-hero-media" autoplay muted loop playsinline preload="metadata"
+        f'''<video class="fv-hero-media" autoplay muted loop playsinline preload="auto"
                    poster="{poster}" aria-hidden="true">
                 <source src="{video}" type="video/mp4">
             </video>'''
@@ -681,7 +779,7 @@ def page_header(
     classes = f"fv-page-head {'compact ' if compact else ''}{variant} fv-reveal"
     visual = {
         "metal": ("machine-vision.webp", "Industrial inspection camera over a production line"),
-        "analytics": ("brake-rotor.webp", "Precision-machined brake assembly"),
+        "analytics": ("molten-iron-hero.webp", "Molten iron pouring into an industrial sand mold"),
         "methodology": ("casting-housing.webp", "Finished cast-metal industrial housings"),
     }.get(variant, ("machine-vision.webp", "Industrial inspection system"))
     image = media_data_uri(visual[0])
